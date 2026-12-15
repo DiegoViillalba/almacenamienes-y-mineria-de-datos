@@ -85,7 +85,7 @@ class OLSSection:
         return out
 
     def ols(self) -> None:
-        self.beat("14")
+        self.beat("24")
         head = self.start("Mínimos cuadrados con y = ±1", "La recta que minimiza los cuadrados",
                           BLUE)
         ax, labs, zero = hours_axes()
@@ -128,7 +128,7 @@ class OLSSection:
         self.bring_to_front(marks)
         self.play(FadeIn(sse))
 
-        self.beat("15")
+        self.beat("25")
         self.play(b0.animate.set_value(OLS0), b1.animate.set_value(OLS1), run_time=1.6)
         for m in (line, sqs, sse):
             m.clear_updaters()
@@ -144,7 +144,7 @@ class OLSSection:
         self.play(Write(eq), Write(rule))
         self.ols_scene = VGroup(ax, labs, zero, ylabs, marks, line, sqs, cut, cut_l, cut_t)
 
-        self.beat("16")
+        self.beat("26")
         self.play(FadeOut(eq), FadeOut(rule), FadeOut(sse))
         dx = HX - HX.mean()
         rows = [["$x$", *[f"{h:g}" for h in HX]],
@@ -163,17 +163,18 @@ class OLSSection:
         calc.align_to(tbl, LEFT)
         self.play(FadeIn(tbl))
         self.play(Write(calc[0]))
-        self.beat("17")
+        self.beat("27")
         self.play(Write(calc[1]))
-        self.beat("18")
+        self.beat("28")
         self.play(Write(calc[2]))
         self.ols_calc = VGroup(tbl, calc)
         self.bowl()
+        self.ols_math()
         self.masking()
 
     # ------------------------------------------------------------------
     def bowl(self) -> None:
-        self.beat("19")
+        self.beat("29")
         head = self.start("¿Por qué hay fórmula?", "La pérdida es un tazón cuadrático", BLUE)
         ax, deco = param_axes(center=(3.5, -2.0, 0), width=5.4, height=1.6)
         ells = contours(ax, ols_loss, OLS_MIN, OLS_LEVELS, BLUE)
@@ -208,7 +209,7 @@ class OLSSection:
         self.play(Write(steps[0]))
         self.play(Write(steps[1]), FadeIn(lin))
         self.play(Write(steps[2]))
-        self.beat("20")
+        self.beat("30")
         self.play(FadeOut(steps[:2]), FadeOut(lin))
         self.play(Write(steps[3]))
         self.play(Write(steps[4]))
@@ -216,7 +217,7 @@ class OLSSection:
                          max_width=6.0).next_to(steps[4], DOWN, buff=0.25)
         self.play(FadeIn(rank))
 
-        self.beat("21")
+        self.beat("31")
         starts = [(1.0, 1.7), (-6.3, 1.6), (-5.5, -0.4), (1.2, -0.4)]
         jumps = VGroup()
         for s in starts:
@@ -232,7 +233,7 @@ class OLSSection:
 
     # ------------------------------------------------------------------
     def masking(self) -> None:
-        self.beat("22")
+        self.beat("39")
         head = self.start("El defecto de los cuadrados", "Ser «demasiado correcto» también cuesta",
                           RED)
         plane = Plane(*MASK_BOX, height=4.6, center=(-2.6, -0.55, 0))
@@ -251,7 +252,7 @@ class OLSSection:
                        weight=BOLD).move_to([1.9, 1.6, 0], aligned_edge=LEFT)
         self.play(FadeIn(ok))
 
-        self.beat("23")
+        self.beat("40")
         yh = float(MASK_OLS[0] + MASK_OLS[1] * MASK_FAR[0][0] + MASK_OLS[2] * MASK_FAR[0][1])
         self.play(LaggedStart(*[FadeIn(d, shift=LEFT * 0.5) for d in far], lag_ratio=0.12))
         why = VGroup(tex(rf"\hat{{y}} = {yh:.1f},\ \ y = +1", size=30, color=INK),

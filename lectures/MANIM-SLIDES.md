@@ -42,9 +42,11 @@ no está terminado hasta cumplir todo lo siguiente:
     `docs/lectures/_output/`.
 12. Verificar resolución, número de cortes, notas, videos embebidos, rutas,
     ausencia de CDN y legibilidad de una muestra de fotogramas.
-13. Integrar la presentación en `presentaciones.qmd` cuando sea una nueva clase
+13. Aligerar el HTML para publicarlo con `tools/aligerar_manim_html.py`
+    (videos a `videos/`, recomprimidos) y generar `portada.jpg`.
+14. Integrar la presentación en `presentaciones.qmd` cuando sea una nueva clase
     y regenerar `docs/presentaciones.html`.
-14. Documentar cómo instalar, renderizar y presentar la clase en el README de
+15. Documentar cómo instalar, renderizar y presentar la clase en el README de
     su carpeta.
 
 No se deben sobrescribir, eliminar ni reformatear cambios ajenos para “limpiar”
@@ -117,7 +119,9 @@ La salida publicable conserva la misma jerarquía temática:
 docs/lectures/_output/
 └── 03-eda/
     └── 03-XX-nombre-de-la-clase-manim/
-        └── index.html
+        ├── index.html      # Reveal.js + notas (~1 MB)
+        ├── portada.jpg     # miniatura para la galería
+        └── videos/         # un .mp4 por estado
 ```
 
 ### Archivos que se versionan
@@ -127,7 +131,8 @@ docs/lectures/_output/
 - `requirements.txt`;
 - README y guion docente;
 - activos compartidos que aún no existan;
-- HTML final autónomo dentro de `docs/lectures/_output/`;
+- HTML final aligerado, su carpeta `videos/` y `portada.jpg` dentro de
+  `docs/lectures/_output/`;
 - tarjeta correspondiente en `presentaciones.qmd`.
 
 ### Archivos locales que se ignoran
@@ -451,6 +456,40 @@ accidentalmente la configuración y produzca 1280 × 720.
 conversión, Manim Slides puede necesitar descargar los recursos de Reveal.js
 para incrustarlos; por ello el comando puede requerir acceso de red.
 
+Si la clase tiene `verificar_entrega.py`, ejecutarlo **ahora**: esos scripts
+leen los videos incrustados en base64.
+
+### Aligerar para publicar
+
+El HTML de un solo archivo pesa decenas de megabytes (30–80 MB en las series
+largas): el navegador lo descarga completo antes de mostrar la portada, cada
+re-render suma ese peso al historial de Git y el sitio de GitHub Pages tiene
+un límite de 1 GB. Antes de versionarlo, desde la raíz del repositorio:
+
+```bash
+python3 tools/aligerar_manim_html.py \
+  docs/lectures/_output/<unidad>/<carpeta>/index.html
+```
+
+El script extrae cada video a `videos/NNN.mp4`, lo recodifica en H.264 a la
+misma resolución (`-crf 28 -tune animation`, aproximadamente la mitad del
+peso sin pérdida visible en texto ni fórmulas) y deja un `index.html` de ~1 MB
+que referencia `videos/`. Reveal.js descarga solo los estados cercanos al
+actual. El resultado sigue sin depender de internet, pero la carpeta completa
+debe viajar junta y abrirse por HTTP (no con `file://`). `--todas` procesa
+todas las clases que aún tengan videos incrustados; `--sin-comprimir` solo
+extrae.
+
+Después, generar la miniatura de la galería a partir del último fotograma del
+primer estado (la portada):
+
+```bash
+ffmpeg -v error -y -sseof -0.1 \
+  -i docs/lectures/_output/<unidad>/<carpeta>/videos/000.mp4 \
+  -frames:v 1 -vf scale=640:-2 -q:v 4 \
+  docs/lectures/_output/<unidad>/<carpeta>/portada.jpg
+```
+
 ---
 
 ## 11. Integración con la galería
@@ -466,17 +505,21 @@ Para una nueva presentación, agregar una tarjeta bajo la unidad adecuada en
 
 Concepto uno · Concepto dos · Aplicación
 
-<iframe src="lectures/_output/<unidad>/<carpeta>/index.html"
-        width="100%" height="220px"
-        title="Descripción accesible"
-        style="border:1px solid #d9e3ea; border-radius:6px;">
-</iframe>
+<a href="lectures/_output/<unidad>/<carpeta>/index.html" target="_blank" rel="noopener" class="lecture-thumb">
+<img src="lectures/_output/<unidad>/<carpeta>/portada.jpg" loading="lazy"
+     alt="Descripción accesible">
+</a>
 
 [Abrir presentación animada →](lectures/_output/<unidad>/<carpeta>/index.html){.btn .btn-outline-primary .btn-sm target="_blank" rel="noopener"}
 :::
 :::
 :::
 ```
+
+Las clases Manim usan la miniatura `portada.jpg`, no un `<iframe>`: un iframe
+carga la presentación completa en la galería y, con varias clases, la página
+descargaba cientos de megabytes. Las presentaciones Quarto ligeras pueden
+seguir con `<iframe ... loading="lazy">`.
 
 Después:
 
@@ -554,8 +597,10 @@ puede compilar correctamente y seguir siendo ilegible.
 
 ### Nivel 4: HTML final
 
-Verificar que exista un video embebido por cada estado y que no haya referencias
-a CDN. En la implementación de referencia se comprobó además el tamaño del
+Antes de aligerar, verificar que exista un video embebido por cada estado y que
+no haya referencias a CDN. Después de aligerar, verificar que cada
+`data-background-video` apunte a un archivo existente de `videos/` y que los
+videos se reproduzcan al servir la carpeta por HTTP. En la implementación de referencia se comprobó además el tamaño del
 archivo y se sirvió temporalmente con:
 
 ```bash

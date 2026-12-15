@@ -1,116 +1,104 @@
-# Introducción a los clasificadores
+# Introducción a los clasificadores · edición para video
 
-Presentación animada de Diego Villalba para **Almacenes y Minería de Datos**,
-Facultad de Ciencias, UNAM. Diez clientes y cinco casos nuevos conectan
-atributos, etiquetas, frontera, matriz de confusión, k-NN y regresión logística.
+Clase de Diego Villalba para **Almacenes y Minería de Datos**, Facultad de
+Ciencias, UNAM. La pregunta «¿Pagará el préstamo?» y diez clientes de una
+financiera conectan atributos, etiqueta, frontera, matriz de confusión, k
+vecinos y regresión logística. Es la clase previa a
+[Clasificadores lineales](../06-08-clasificadores-lineales-manim/) y usa su
+mismo sistema visual, de notas y de verificación.
 
-## Ediciones
+Un video de **54 estados** (unos 30 minutos narrados, estimados), pensado como
+clase completa y como material de aula. Abre con portada y objetivos, plantea
+la paradoja del 97 % y cierra con un resumen que enlaza con árboles de decisión.
 
-- `IntroClasificadores`: edición para grabar un video con narración, con una
-  meta editorial de 22–28 minutos que debe ajustarse al ensayar. Abre con la
-  paradoja del 97 %, presenta una métrica cada vez, separa entrenamiento,
-  validación y prueba y omite F1, el ejercicio de fraude y la formalización
-  avanzada. Las actividades invitan a pausar el video.
-- `IntroClasificadoresClase`: recorrido de aula con ruta, ejemplos cotidianos,
-  F1, ejercicio de fraude, fórmulas, momios y límites de una recta. Conserva
-  las correcciones matemáticas y comparte la paleta y las transiciones.
+## Entregas
 
-La edición principal está en
-`docs/lectures/_output/06-clasificacion/06-01-intro-clasificadores-manim/index.html`.
-Es un HTML autónomo con videos y notas. No contiene narración grabada: permite
-avanzar mientras el docente explica. El MP4 de Manim contiene sólo animaciones
-y pausas breves; no representa por sí solo la duración de la clase narrada.
+- [HTML autónomo offline](../../../docs/lectures/_output/06-clasificacion/06-01-intro-clasificadores-manim/index.html), con animaciones y notas.
+- [Guion de grabación](guion-youtube.md): narración completa, capítulos y descripción de YouTube (E01–E54).
+- [Guion docente](guion-docente.md): uso en clase de 60 minutos y cálculos de referencia.
+- MP4 de animaciones (local, ignorado): `media/videos/presentacion/1080p30/IntroClasificadores.mp4`.
+- [Revisión editorial](revision-youtube.md) y [metadatos de verificación](verificacion.json).
 
-- [Guion de grabación](guion-youtube.md): narración y correspondencia con los
-  estados de la edición compilada.
-- [Guion docente](guion-docente.md): pauta presencial de 60 minutos.
-- [Revisión editorial inicial](revision-youtube.md): antecedentes y propuestas.
+**El HTML y el MP4 no tienen voz.** El HTML permite mantener un fotograma
+mientras se explica; para montar un video, grabar la narración y prolongar los
+estados estables en edición, o capturar el HTML mientras se habla.
+
+## Estilo (igual que 06-08)
+
+- `sections/theme.py`: fondo carbón #14191B, texto crema, DejaVu Sans compuesta
+  a 4× (y recompuesta si Pango partiría la línea); números y variables en LaTeX
+  (`$…$` dentro de `safe_text`). Círculo azul = paga; cuadrado ocre = no paga
+  (positivo); rombo crema = consulta; violeta = puntaje; verde salvia =
+  probabilidad; terracota = error; turquesa = distancias.
+- Portada con título alineado a la izquierda, logo blanco sin recuadro y motivo
+  de los diez clientes; objetivos con pregunta guía; resumen final
+  (`sections/part00_frame.py`).
+- `narracion.json` es la fuente del texto hablado, la pauta del presentador y la
+  pauta de aula (`aula`). Cada `self.beat("clave")` abre un estado; las claves de
+  video se numeran E01–E54 en el orden del archivo. Las entradas `solo_aula` sólo
+  existen en `IntroClasificadoresClase`.
+
+## Plots en 3D
+
+`sections/space3d.py` proyecta el plano ingreso × deuda con azimut y elevación
+(orden por profundidad). En vista cenital coincide punto a punto con el plano 2D,
+así que la cámara inclina la misma gráfica sin cortes:
+
+| Estados | Escena |
+|---|---|
+| E25–E26 | **Cono de distancia**: altura = distancia a B. Un plano horizontal lo corta y su sombra es el círculo de k-NN; los tallos bajo el corte son los vecinos. |
+| E42 | **Puntaje como plano**: z = b + w₁x₁ + w₂x₂ es un plano inclinado; la frontera es donde cruza el piso. |
+| E43 | **La sigmoide dobla el plano** en una lámina en S; sus curvas de nivel 0.1 y 0.9 se proyectan como bandas paralelas. |
+| E46 | **Paisaje de la log-loss** sobre los dos pesos (intercepto fijo en su óptimo) con el camino del descenso de gradiente, sincronizado con la recta que se mueve en el plano. |
 
 ## Entorno
 
-Desde la raíz, si no existe el entorno compartido:
+Desde la raíz, si hace falta:
 
 ```bash
 uv venv --python python3 .venv-manim
 uv pip install --python .venv-manim/bin/python -r lectures/06-clasificacion/06-01-intro-clasificadores-manim/requirements.txt
 ```
 
-Las fórmulas usan `MathTex`: se necesita MacTeX o TinyTeX. Las versiones están
-fijadas en `requirements.txt`; no es necesario actualizar dependencias.
+Manim 0.21.0 y Manim Slides 5.6.0 (fijados). Las fórmulas necesitan LaTeX;
+`ffprobe` sincroniza el guion; SciPy contrasta los cálculos.
 
 ## Compilar
 
-Ejecutar desde esta carpeta:
+Desde esta carpeta:
 
 ```bash
-# Revisión rápida
+# Comprobación numérica independiente y sintaxis
+../../../.venv-manim/bin/python validar_calculos.py
+../../../.venv-manim/bin/python -m compileall -q presentacion.py sections
+
+# Prueba visual (o un acto: CLS_PARTS=3,4 …; nunca exportar un render parcial)
 ../../../.venv-manim/bin/manim-slides render -ql --max-inflight-encoders 4 presentacion.py IntroClasificadores
 
-# Entrega Full HD explícita, 30 fps
+# Entrega Full HD a 30 fps
 ../../../.venv-manim/bin/manim-slides render --resolution 1920,1080 --fps 30 --max-inflight-encoders 4 presentacion.py IntroClasificadores
 
-# HTML autónomo con controles y notas
-../../../.venv-manim/bin/manim-slides convert --folder slides --offline --one-file -ccontrols=true -cprogress=true -cslide_number=true -chash=true IntroClasificadores ../../../docs/lectures/_output/06-clasificacion/06-01-intro-clasificadores-manim/index.html
+# HTML de un solo archivo, sin recursos remotos
+../../../.venv-manim/bin/manim-slides convert --folder slides --offline --one-file -ccontrols=true -cprogress=true -cslide_number=true -chash=true '-ctitle=Introducción a los clasificadores · Diego Villalba · UNAM' IntroClasificadores ../../../docs/lectures/_output/06-clasificacion/06-01-intro-clasificadores-manim/index.html
 
-# Versión de aula, si se necesita
-../../../.venv-manim/bin/manim-slides render --resolution 1920,1080 --fps 30 --max-inflight-encoders 4 presentacion.py IntroClasificadoresClase
-
-# Iteración parcial de los actos 3 y 4; no usar ese resultado como entrega
-CLS_PARTS=3,4 ../../../.venv-manim/bin/manim-slides render -ql presentacion.py IntroClasificadores
+# Guion y verificación contra el render completo
+../../../.venv-manim/bin/python sincronizar_guion.py
+../../../.venv-manim/bin/python verificar_entrega.py
 ```
 
-El MP4 está en `media/videos/presentacion/1080p30/IntroClasificadores.mp4`.
-Para 4K se puede cambiar la resolución a `3840,2160`; el resultado cambia a la
-subcarpeta `2160p30`.
+Los estados 3D se redibujan cuadro a cuadro: el render Full HD tarda bastante
+más que el de las clases planas. La versión de aula se compila igual con
+`IntroClasificadoresClase`.
 
-Después de actualizar la tarjeta de la galería, desde la raíz:
+En el HTML: `→` avanza, `←` retrocede, `S` abre notas y `O` la vista general.
 
-```bash
-quarto render presentaciones.qmd --to html --no-execute
-```
+## Entrega verificada · 27 de noviembre de 2026
 
-En el HTML: `→` avanza, `←` retrocede, `S` abre notas y `O` muestra la vista
-general. Abrir las notas en otra ventana y grabar sólo la presentación. Al
-llegar al ejercicio, invitar a pausar sin insertar minutos de silencio.
-
-## Convenciones y cálculos
-
-`sections/theme.py` contiene la paleta gris azulada: círculo azul = paga,
-cuadrado naranja = no paga, rombo amarillo = consulta. Verde/rojo acompañan
-✓/✗. La firma y el logo institucional usan recursos compartidos.
-
-`sections/data.py` calcula distancias, matrices, métricas, regresión logística
-y pérdida. `python -m sections.data` imprime el resumen. La logística ajusta
-con Newton sobre atributos estandarizados; la animación de entrenamiento
-ilustra una trayectoria de descenso de gradiente hasta ese ajuste.
-
-El puntaje es proporcional a la distancia con signo, `d = z / ||w||`. El
-ejercicio usa **otro modelo con pesos sencillos**, no un redondeo del ajuste.
-El umbral 0.2 ilustra un cambio de decisión y no se presenta como óptimo:
-se elige con validación antes de evaluar en prueba.
-
-## Verificación de una entrega
-
-Comprobar Python y el diff; renderizar primero a baja resolución; inspeccionar
-estados iniciales, transiciones y cierre; después renderizar a 1920 × 1080.
-Verificar los segmentos con `ffprobe`, contar estados y notas en el manifiesto
-y revisar que el HTML incluya videos y recursos sin CDN.
-`media/`, `slides/` y cachés permanecen ignorados. El HTML final se versiona.
-
-
-## Entrega verificada el 20 de noviembre de 2026
-
-La edición para video se compiló a 1920 × 1080 y 30 fps, con 48 estados y
-48 notas. Se verificaron los streams H.264 y que los 48 videos del HTML
-coincidan con los archivos de la compilación. El HTML pesa aproximadamente
-26 MiB e incluye sus recursos sin dependencias de CDN.
-
-La revisión visual incluyó los 48 estados, muestras intermedias de seis
-transformaciones y un pase posterior de los estados corregidos. Las regiones
-de k-NN quedan detrás de los clientes y cada corte conserva un fotograma
-estable antes de pausar. Se comprobó la navegación adelante/atrás y la vista
-general en navegador; las notas están incrustadas. El guion sigue los 48 estados.
-
-La galería se renderizó con `--to html --no-execute`; no se ejecutaron capítulos,
-no se modificó freeze y no se regeneró el PDF del libro. La versión de aula se
-conserva como fuente y no se recompiló en esta entrega.
+54 estados y 54 notas a 1920 × 1080 y 30 fps; MP4 H.264 sin audio (4 min 55 s de
+animaciones). El HTML autónomo pesa unos 33 MiB, no tiene recursos remotos y
+`verificar_entrega.py` comprobó que sus 54 videos son idénticos a los del render.
+`validar_calculos.py` pasó sus 32 comprobaciones. El guion tiene 3 146 palabras
+(unos 28 minutos estimados de narración). Se revisaron todos los fotogramas
+finales y cuadros intermedios de los estados 3D, y se probó la navegación y las
+notas en navegador. No se modificó la galería (la ruta del HTML no cambió), no se
+usó freeze ni se regeneró el PDF del libro.

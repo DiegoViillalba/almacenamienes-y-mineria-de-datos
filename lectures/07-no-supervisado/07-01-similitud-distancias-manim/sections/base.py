@@ -1,25 +1,39 @@
-"""Clase base: pausas con notas, limpieza, cintillo y utilidades 3D."""
+"""Clase base: pausas con narración, limpieza, cintillo y utilidades 3D."""
 from __future__ import annotations
+
+import json
+from pathlib import Path
 
 from manim import *
 from manim_slides import ThreeDSlide
 
-from sections.theme import BG, GRID, INK, MUTED, BLUE, LOGO_PATH, safe_text
+from sections.theme import BG, BLUE, GRID, INK, LOGO_PATH, MUTED, safe_text
 
 DEFAULT_PHI = 0.0
 DEFAULT_THETA = -90 * DEGREES
+
+NARRATION: dict = json.loads((Path(__file__).resolve().parents[1] / "narracion.json").read_text())
+ORDER = {key: i for i, key in enumerate(NARRATION, start=1)}
 
 
 class BaseSlide:
     """Mezcla con utilidades de composición para ``ThreeDSlide``.
 
-    Convención de notas: ``beat(notas)`` se llama *antes* de las animaciones de
-    un estado; Manim Slides asocia esas notas con el estado que empieza.
+    Convención de notas: ``beat(clave)`` se llama *antes* de las animaciones de
+    un estado. La clave busca título, narración y pauta en ``narracion.json``;
+    el número E## es la posición de la clave en ese archivo, de modo que un
+    render parcial conserva la numeración de la clase completa.
     """
 
     branding: Group | None = None
 
-    def beat(self: ThreeDSlide, notes: str, *, loop: bool = False) -> None:
+    def beat(self: ThreeDSlide, key: str, *, loop: bool = False) -> None:
+        # Un fotograma estable real antes de cada corte (también a 15 fps).
+        if self.mobjects:
+            self.wait(0.4)
+        entry = NARRATION[key]
+        notes = (f"E{ORDER[key]:02} · {entry['title']}\n\nNarración: {entry['narration']}"
+                 f"\n\nPresentador: {entry['presenter']}")
         self.next_slide(notes=notes, loop=loop)
 
     def clear(self: ThreeDSlide, run_time: float = 0.45) -> None:
@@ -30,7 +44,8 @@ class BaseSlide:
             for sub in m.get_family():
                 sub.clear_updaters()
         self.remove(*removable)
-        if abs(self.renderer.camera.get_phi()) > 1e-3:
+        cam = self.renderer.camera
+        if abs(cam.get_phi()) > 1e-3 or abs(cam.get_zoom() - 1) > 1e-3:
             self.reset_camera(run_time=0.6)
 
     def clear_except(self: ThreeDSlide, *keep: Mobject, run_time: float = 0.4) -> None:
@@ -52,31 +67,34 @@ class BaseSlide:
         self.move_camera(phi=DEFAULT_PHI, theta=DEFAULT_THETA, gamma=0,
                          zoom=1, run_time=run_time)
 
-    def logo_lockup(self: ThreeDSlide, *, width: float, height: float) -> Group:
-        box = RoundedRectangle(corner_radius=0.10, width=width, height=height,
-                               stroke_color=GRID, stroke_width=1.2, stroke_opacity=0.65,
-                               fill_color=BG, fill_opacity=0.35)
+    def logo_lockup(self: ThreeDSlide, *, width: float, height: float | None = None) -> ImageMobject:
+        """Logo blanco de la Facultad, sin recuadro: se apoya directo sobre el fondo."""
         logo = ImageMobject(str(LOGO_PATH))
-        logo.scale_to_fit_width(width - 0.26)
-        if logo.height > height - 0.18:
-            logo.scale_to_fit_height(height - 0.18)
-        logo.move_to(box)
-        return Group(box, logo)
+        logo.scale_to_fit_width(width)
+        if height is not None and logo.height > height:
+            logo.scale_to_fit_height(height)
+        return logo
 
     def add_branding(self: ThreeDSlide) -> None:
         bar = Rectangle(width=config.frame_width, height=0.40, stroke_width=0,
-                        fill_color="#050D18", fill_opacity=0.98).to_edge(DOWN, buff=0)
+                        fill_color=BG, fill_opacity=0.98).to_edge(DOWN, buff=0)
         rule = Line(LEFT * config.frame_width / 2, RIGHT * config.frame_width / 2,
                     color=GRID, stroke_width=1.5).move_to([0, -3.59, 0])
         signature = safe_text("Diego Villalba  ·  Almacenes y Minería de Datos",
                               size=13, color=MUTED).move_to([-4.75, -3.80, 0])
-        logo = self.logo_lockup(width=1.42, height=0.34).move_to([6.12, -3.80, 0])
+        logo = self.logo_lockup(width=1.25, height=0.30).move_to([6.20, -3.80, 0])
         self.branding = Group(bar, rule, signature, logo).set_z_index(100)
         self.add_fixed_in_frame_mobjects(self.branding)
 
+    def show_branding(self: ThreeDSlide) -> None:
+        if self.branding is None:
+            self.add_branding()
+        elif self.branding not in self.mobjects:
+            self.add_fixed_in_frame_mobjects(self.branding)
+
     def heading(self: ThreeDSlide, kicker: str, title: str, color: str = BLUE) -> VGroup:
         kicker_mob = safe_text(kicker.upper(), size=20, color=color, weight=BOLD)
-        title_mob = safe_text(title, size=42, color=INK, weight=BOLD, max_width=12.4)
+        title_mob = safe_text(title, size=40, color=INK, weight=BOLD, max_width=12.4)
         block = VGroup(kicker_mob, title_mob).arrange(DOWN, aligned_edge=LEFT, buff=0.10)
         block.to_corner(UL, buff=0.45)
         rule = Line(LEFT * 0.55, RIGHT * 0.55, color=color, stroke_width=4)
@@ -107,11 +125,7 @@ class BaseSlide:
         self.remove(*mobs)
 
     def keep_fixed(self: ThreeDSlide, mob: Mobject, update) -> Mobject:
-        """Actualizador para objetos fijos cuyo contenido se regenera.
-
-        ``DecimalNumber.set_value`` crea subobjetos nuevos; hay que volver a
-        registrarlos como fijos para que no se proyecten en 3D.
-        """
+        """Actualizador para objetos fijos cuyo contenido se regenera."""
         camera = self.renderer.camera
 
         def _upd(m):

@@ -203,25 +203,60 @@ def logit_proba(X, beta=BETA):
     return sigmoid(_design(X) @ beta)
 
 
-def gd_path(steps: int = 7, lr: float = 1.2):
+def gd_path(lr: float = 1.0, budget=(1, 1, 2, 3, 6, 30)):
     """Trayectoria de descenso de gradiente desde una recta mala hasta el óptimo.
 
-    Arranca con una recta casi vertical (solo ingreso) para que el movimiento se
-    vea; usa pasos crecientes en escala logarítmica y termina en BETA.
+    Para poder dibujar el paisaje de pérdida en 3D, el intercepto (estandarizado)
+    se fija en su valor óptimo y sólo se mueven los dos pesos (w_ingreso, w_deuda).
+    Arranca con una recta casi vertical (pesa sobre todo el ingreso); cada punto
+    del camino agrupa ``budget[k]`` pasos de tamaño ``lr``; termina en BETA.
     """
     A = _design(XTR)
-    beta = np.array([0.0, -1.5, 0.2])
+    beta = np.array([BETA[0], -1.5, 0.2])
     path = [beta.copy()]
-    k = 0
-    budget = [1, 2, 4, 8, 20, 60, 400]
-    for n in budget[:steps - 1]:
+    for n in budget:
         for _ in range(n):
             p = sigmoid(A @ beta)
-            beta = beta - lr * A.T @ (p - YTR) / len(YTR)
-            k += 1
+            g = A.T @ (p - YTR) / len(YTR)
+            g[0] = 0.0                       # intercepto fijo
+            beta = beta - lr * g
         path.append(beta.copy())
     path.append(BETA.copy())
     return path
+
+
+def loss_w(w) -> float:
+    """Log-loss en función de los dos pesos estandarizados, intercepto en su óptimo."""
+    return log_loss(np.array([BETA[0], w[0], w[1]]))
+
+
+LOSS_LEVELS = [0.36, 0.42, 0.50, 0.60, 0.72, 0.86]   # el último encierra el inicio (0.777)
+
+
+def level_curve(f, center, level, n=120, rmax=40.0):
+    """Curva de nivel {w : f(w) = level} de una función convexa con mínimo en
+    ``center``: para cada ángulo, bisección sobre el radio."""
+    center = np.asarray(center, float)
+    pts = []
+    for t in np.linspace(0, 2 * np.pi, n, endpoint=False):
+        d = np.array([np.cos(t), np.sin(t)])
+        lo, hi = 0.0, 1e-3
+        while f(center + hi * d) < level and hi < rmax:
+            hi *= 1.6
+        for _ in range(50):
+            mid = 0.5 * (lo + hi)
+            if f(center + mid * d) < level:
+                lo = mid
+            else:
+                hi = mid
+        pts.append(center + 0.5 * (lo + hi) * d)
+    return np.array(pts)
+
+
+def score(x1, x2, beta=None) -> float:
+    """Puntaje z del ajuste en unidades originales."""
+    b, w1, w2 = raw_coefs(BETA if beta is None else beta)
+    return b + w1 * x1 + w2 * x2
 
 
 # Modelo diferente, con pesos sencillos para practicar (unidades originales).

@@ -15,10 +15,7 @@ from sections.theme import (BLUE, GREEN, GRID, INK, MUTED, ORANGE, PURPLE, RED, 
 
 class ConceptsSection:
     def concepts(self) -> None:
-        self.beat("14–15 min. ¿Para qué tanto rigor? Buscamos el vecino más cercano de q entre "
-                  "miles de puntos. Ya encontramos uno a distancia 1.2. A la derecha hay una bola "
-                  "con 30 puntos, centro c y radio 1.6. Pregunte: ¿hace falta calcular las 30 "
-                  "distancias?")
+        self.beat("conc-01")
         head = self.start("¿Por qué exigirlos?", "Descartar sin calcular", GREEN)
         rng = np.random.default_rng(2)
         q = np.array([-4.6, -0.9, 0])
@@ -45,11 +42,7 @@ class ConceptsSection:
         self.play(FadeIn(dots), FadeIn(extra), Create(ball), FadeIn(cdot), FadeIn(cl))
         self.play(GrowFromCenter(qdot), FadeIn(ql), FadeIn(bdot), Create(bline), FadeIn(bl))
 
-        self.beat("15–16 min. Una sola distancia, d(q, c) = 6.2, basta. Para cualquier x de la bola, "
-                  "la desigualdad triangular dice d(q,x) ≥ d(q,c) − d(c,x) ≥ 6.2 − 1.6 = 4.6, que "
-                  "ya es mayor que 1.2. Se descartan 30 puntos sin tocarlos. Así funcionan los "
-                  "árboles de bolas y KD de scikit-learn; sin el axioma 4 darían respuestas "
-                  "equivocadas.")
+        self.beat("conc-02")
         dqc = np.linalg.norm(c - q)
         qc = DashedLine(q, c, color=INK, stroke_width=3)
         qcl = tex(rf"d(q,c)={dqc:.1f}", size=30, color=INK).next_to(qc.get_center(), DOWN, buff=0.25)
@@ -66,12 +59,7 @@ class ConceptsSection:
         saved.next_to(ball, DOWN, buff=0.25)
         self.play(FadeIn(saved, shift=UP * 0.15))
 
-        self.beat("16–18 min. En el software todo se llama 'metric', pero son cuatro objetos "
-                  "matemáticos distintos. Una MEDIDA asigna tamaño a conjuntos (área, "
-                  "probabilidad) y es aditiva. Una DISTANCIA asigna separación a pares y cumple los "
-                  "axiomas. Una SIMILITUD asigna parecido a pares: más alto = más parecido, sin "
-                  "axiomas obligatorios. Una medida de DESEMPEÑO evalúa un modelo completo. Pida "
-                  "que clasifiquen: silueta, coseno, F1, Jaccard, área.")
+        self.beat("conc-03")
         head = self.swap_heading(head, "No todo es una métrica", "Cuatro conceptos que se confunden",
                                  TEAL)
         self.clear_except(head)
@@ -100,10 +88,7 @@ class ConceptsSection:
         warn.next_to(cards, DOWN, buff=0.3)
         self.play(FadeIn(warn))
 
-        self.beat("18–19 min. Desempeño no es distancia: la silueta USA distancias entre casos, "
-                  "pero califica una partición entera; el F1 compara predicciones con la verdad. "
-                  "Nunca responden '¿qué tan lejos están estos dos casos?'. Y de similitud a "
-                  "distancia hay puentes; el más importante es el núcleo gaussiano.")
+        self.beat("conc-04")
         self.play(FadeOut(warn), cards[0].animate.set_opacity(0.25), cards[3].animate.set_opacity(0.25))
         bridge = Arrow(cards[1].get_bottom() + DOWN * 0.05, cards[2].get_bottom() + DOWN * 0.05,
                        path_arc=PI / 2.4, color=INK, stroke_width=3, buff=0.1)
@@ -111,11 +96,7 @@ class ConceptsSection:
                                                                                 buff=0.05)
         self.play(Create(bridge), FadeIn(bl))
 
-        self.beat("19–21 min. El núcleo gaussiano convierte distancia en similitud: vale 1 en "
-                  "d = 0 y decae a 0. σ es el 'alcance' de la vecindad: mueva σ y pregunte qué "
-                  "pasa con un punto a distancia 2. Esta campana reaparece en t-SNE y, con otra "
-                  "forma, en UMAP. El camino inverso, d = 1 − s, NO garantiza la triangular: lo "
-                  "veremos con el coseno.")
+        self.beat("conc-05")
         head = self.swap_heading(head, "El puente", "De distancia a similitud", PURPLE)
         self.clear_except(head)
         ax = Axes(x_range=[0, 4, 1], y_range=[0, 1.1, 0.5], x_length=7.0, y_length=3.8, tips=False,

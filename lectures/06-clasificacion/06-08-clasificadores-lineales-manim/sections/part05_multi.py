@@ -34,7 +34,7 @@ def soft_marker(c: int, r: float = 0.12) -> VMobject:
 class MultiSection:
     def multi(self) -> None:
         b, w1, w2 = LOG2_B, LOG2_W1, LOG2_W2
-        self.beat("42")
+        self.beat("103")
         head = self.start("Logística con dos variables", "Los niveles de p son rectas paralelas",
                           PURPLE)
         plane = Plane(X_BOX, Y_BOX, height=4.7, center=(-3.25, -0.55, 0))
@@ -79,7 +79,7 @@ class MultiSection:
                          for d in dots[-2:]])
         self.play(Create(rings))
 
-        self.beat("43")
+        self.beat("104")
         eqs = VGroup(
             tex(r"\sigma(\mathbf{w}^\top\mathbf{x} + b) = p", size=36, color=GREEN),
             tex(r"\iff \mathbf{w}^\top\mathbf{x} + b = \log\frac{p}{1-p}", size=36, color=PURPLE),
@@ -98,7 +98,7 @@ class MultiSection:
     def project_to_w(self) -> None:
         plane, dots, stripes, levels, rings, eqs, head = self.multi_scene
         b, w1, w2 = LOG2_B, LOG2_W1, LOG2_W2
-        self.beat("44")
+        self.beat("105")
         head = self.swap_heading(head, "Logística con dos variables",
                                  "Mirada desde w: una logística de una variable", PURPLE)
         self.play(FadeOut(eqs), FadeOut(rings), FadeOut(levels[0]), FadeOut(levels[1]),
@@ -147,7 +147,7 @@ class MultiSection:
 
     # ------------------------------------------------------------------
     def cube(self) -> None:
-        self.beat("45")
+        self.beat("106")
         head = self.start("Tres variables y más", "La frontera es un plano; en general, un "
                           "hiperplano", PURPLE)
         az = ValueTracker(-0.75)
@@ -185,7 +185,7 @@ class MultiSection:
 
     # ------------------------------------------------------------------
     def softmax(self) -> None:
-        self.beat("46")
+        self.beat("107")
         head = self.start("Más de dos clases", "Softmax: regiones delimitadas por hiperplanos", PURPLE)
         plane = Plane(X_BOX, Y_BOX, height=4.7, center=(-3.25, -0.55, 0))
         box = [(X_BOX[0], Y_BOX[0]), (X_BOX[1], Y_BOX[0]), (X_BOX[1], Y_BOX[1]),
@@ -224,5 +224,5 @@ class MultiSection:
                       max_width=5.0),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.26).move_to([3.4, -0.2, 0])
         self.play(Write(eqs[0]),Write(eqs[1]))
-        self.beat("47")
+        self.beat("108")
         self.play(Write(eqs[2]),Write(eqs[3]),FadeIn(eqs[4]))

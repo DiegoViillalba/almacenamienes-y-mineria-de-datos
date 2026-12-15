@@ -15,10 +15,7 @@ from sections.theme import (BLUE, GREEN, GRID, INK, MUTED, ORANGE, PURPLE, RED, 
 
 class MeasureSection:
     def measure(self) -> None:
-        self.beat("5–7 min. Antes de distancias: ¿qué hacemos cuando medimos una vara? Le "
-                  "asignamos un número. Pero no cualquier número: si una vara es más larga, su "
-                  "número debe ser mayor; si pegamos dos varas, sus números deben sumarse. Medir "
-                  "es copiar la estructura de los objetos en los números.")
+        self.beat("medir-01")
         head = self.start("Medir", "Asignar números que respeten la estructura", TEAL)
         line = NumberLine(x_range=[0, 6, 1], length=9.0, include_numbers=True, color=MUTED,
                           font_size=26).move_to([0, -2.1, 0])
@@ -56,10 +53,7 @@ class MeasureSection:
         rule_box.to_edge(RIGHT, buff=0.5).shift(UP * 1.2)
         self.play(FadeOut(ma), FadeIn(rule_box, shift=LEFT * 0.2))
 
-        self.beat("7–8 min. Una distancia no mide un objeto: mide la SEPARACIÓN de un par. Tres "
-                  "ciudades en un mapa. Pregunte al grupo: si inventaran una 'regla de "
-                  "separación', ¿qué condiciones le exigirían para confiar en ella? Anote en el "
-                  "pizarrón lo que propongan antes de avanzar.")
+        self.beat("medir-02")
         head = self.swap_heading(head, "Medir pares", "¿Qué le exigirías a una regla de separación?",
                                  TEAL)
         self.play(*[FadeOut(m) for m in (line, a, b, la, lb, brace, mab, rule_box)])
@@ -81,10 +75,7 @@ class MeasureSection:
         self.wait(0.3)
 
         # ── regla rota 1: sólo edad ────────────────────────────────────────
-        self.beat("8–9 min. Regla rota 1: medir clientes SÓLO por su edad. Ana y Fernanda tienen "
-                  "34 años pero ingresos muy distintos. La regla dice distancia 0 entre dos "
-                  "personas diferentes: no puede distinguirlas. Note que esto es una proyección: "
-                  "aplastamos el plano sobre un eje. Volveremos a esta idea.")
+        self.beat("medir-03")
         head = self.swap_heading(head, "Regla rota 1", "Distancia cero entre casos distintos", RED)
         self.play(*[FadeOut(m) for m in (cities, names, ab, bc, ac, guesses)])
         ax = Axes(x_range=[20, 60, 10], y_range=[0, 80, 20], x_length=6.2, y_length=4.0,
@@ -114,10 +105,7 @@ class MeasureSection:
         self.play(FadeIn(but), FadeIn(lost))
 
         # ── regla rota 2: tiempo de subida ─────────────────────────────────
-        self.beat("9–10 min. Regla rota 2: medir 'distancia' con el tiempo de caminata en un "
-                  "cerro. Subir del valle a la cima toma 30 minutos; bajar, 10. La regla depende "
-                  "del sentido. Pregunte si conocen otra medida así: la divergencia de "
-                  "Kullback-Leibler de t-SNE tampoco es simétrica.")
+        self.beat("medir-04")
         head = self.swap_heading(head, "Regla rota 2", "Ida y vuelta no cuestan lo mismo", RED)
         self.play(*[FadeOut(m) for m in (ax, xl, yl, ana, fer, lana, lfer, pa, pf, zero, but, lost)])
         hill = FunctionGraph(lambda x: 2.6 * np.exp(-((x + 0.5) ** 2) / 2.2) - 2.0,
@@ -142,10 +130,7 @@ class MeasureSection:
         self.play(Write(asym), FadeIn(quasi))
 
         # ── regla rota 3: euclidiana al cuadrado ───────────────────────────
-        self.beat("10–11 min. Regla rota 3: elevar al cuadrado la distancia euclidiana, que es lo "
-                  "que minimiza k-medias. Tres puntos en una recta: 0, 1 y 2. Ir directo cuesta 4; "
-                  "dar el rodeo por el 1 cuesta 1 + 1 = 2. ¡El rodeo es más corto! Deje que el "
-                  "grupo diga en voz alta por qué eso es absurdo para una regla de separación.")
+        self.beat("medir-05")
         head = self.swap_heading(head, "Regla rota 3", "Un rodeo más corto que el camino directo",
                                  RED)
         self.play(*[FadeOut(m) for m in (hill, valley, top, lv, lt, up, down, tu, td, asym, quasi)])
@@ -169,11 +154,7 @@ class MeasureSection:
         self.play(Write(ineq), FadeIn(semi))
 
         # ── formalización ───────────────────────────────────────────────────
-        self.beat("11–14 min. Ahora sí, la definición. Cada axioma es exactamente lo que una de las "
-                  "reglas rotas violaba. Recalque: una función que cumple los cuatro se llama "
-                  "MÉTRICA. Las que fallan alguno no son inútiles (la euclidiana al cuadrado y el "
-                  "coseno se usan todo el tiempo), pero no podemos pedirles lo que sólo garantiza "
-                  "una métrica.")
+        self.beat("medir-06")
         head = self.swap_heading(head, "Formalización", "Una métrica cumple cuatro axiomas", GREEN)
         self.play(*[FadeOut(m) for m in (nl, p0, p1, p2, arc01, arc12, arc02, l01, l12, l02, ineq,
                                          semi)])

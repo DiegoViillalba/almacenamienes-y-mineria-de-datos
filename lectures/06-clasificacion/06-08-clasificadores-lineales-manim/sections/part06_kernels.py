@@ -23,7 +23,7 @@ from sections.theme import (BLUE, GREEN, GRID, INK, MUTED, ORANGE, PINK, PURPLE,
 
 class KernelSection:
     def kernels(self) -> None:
-        self.beat("48")
+        self.beat("125")
         head = self.start("Kernels", "Cuando ninguna recta alcanza", PINK)
         ax = Axes(x_range=[-3.5, 3.5, 1], y_range=[0, 10, 2], x_length=6.3, y_length=4.4,
                   tips=False, axis_config={"color": GRID, "stroke_width": 2,
@@ -59,7 +59,7 @@ class KernelSection:
         best = safe_text("mínimo: 3 errores", size=22, color=MUTED).next_to(cnt, DOWN, buff=0.2)
         self.play(FadeIn(best))
 
-        self.beat("49")
+        self.beat("126")
         self.play(FadeOut(thr), FadeOut(cnt), FadeOut(best))
         self.play(Create(ax.y_axis))
         yl = safe_text("$x^2$", size=20, color=PINK).next_to(ax.c2p(-3.5, 10), UP, buff=0.08)
@@ -83,7 +83,7 @@ class KernelSection:
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.28).move_to([3.6, 0.8, 0])
         self.play(LaggedStart(*[Write(e) for e in eq], lag_ratio=0.35), run_time=2.4)
 
-        self.beat("50")
+        self.beat("127")
         drops = VGroup(*[DashedLine(ax.c2p(s * PHI_ROOT, PHI_CUT), ax.c2p(s * PHI_ROOT, 0),
                                     color=YELLOW, stroke_width=3, dash_length=0.08)
                          for s in (-1, 1)])
@@ -106,7 +106,7 @@ class KernelSection:
 
     # ------------------------------------------------------------------
     def ring(self) -> None:
-        self.beat("51")
+        self.beat("128")
         head = self.start("Kernels", "Un anillo se vuelve separable al subir", PINK)
         view = View3D(origin=(-3.3, -1.2, 0), scale=0.85, az=-0.5, el=0.55)
         KZ = 0.6                       # compresión visual del eje x₃
@@ -156,7 +156,7 @@ class KernelSection:
         self.play(el.animate.set_value(0.5), run_time=1.6)
         self.play(lift.animate.set_value(1.0), Write(txt), run_time=2.2)
 
-        self.beat("52")
+        self.beat("129")
         self.play(cut_on.animate.set_value(1.0), run_time=1.0)
         self.play(az.animate.set_value(0.6), run_time=2.6)
         lin = VGroup(tex(r"x_3 = 1.8", size=32, color=YELLOW),
@@ -175,7 +175,7 @@ class KernelSection:
 
     # ------------------------------------------------------------------
     def trick(self) -> None:
-        self.beat("53")
+        self.beat("130")
         head = self.start("El truco del kernel", "Productos punto sin construir φ", PINK)
         x, z = KQ_X, KQ_Z
         px, pz = phi_quad(x), phi_quad(z)
@@ -193,9 +193,9 @@ class KernelSection:
                 size=32, color=YELLOW),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.26).move_to([-3.2, -0.45, 0])
         self.play(Write(left[0]),Write(left[1]))
-        self.beat("54")
+        self.beat("131")
         self.play(Write(left[2]),Write(left[3]))
-        self.beat("55")
+        self.beat("132")
         self.play(FadeOut(left[:2]),Write(left[4]),Write(left[5]))
         right = VGroup(
             tex(r"K(\mathbf{x}, \mathbf{z}) = \varphi(\mathbf{x})^\top\varphi(\mathbf{z})",
@@ -207,13 +207,13 @@ class KernelSection:
             safe_text(r"RBF: $\varphi$ con infinitas coordenadas", size=20, color=MUTED, max_width=5.4),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.5, -0.3, 0])
         frame = card(6.4, 4.4, PINK).move_to(right)
-        self.beat("56")
+        self.beat("133")
         self.play(FadeIn(frame), LaggedStart(*[Write(r) for r in right], lag_ratio=0.3),
                   run_time=3.0)
 
     # ------------------------------------------------------------------
     def rbf(self) -> None:
-        self.beat("57")
+        self.beat("134")
         head = self.start("Kernel RBF", "Campanas fijas, pesos lineales", PINK)
         ax = Axes(x_range=[-3.6, 3.6, 1], y_range=[-1.8, 1.8, 1], x_length=7.2, y_length=4.2,
                   tips=False, axis_config={"color": GRID, "stroke_width": 2,
@@ -245,12 +245,12 @@ class KernelSection:
         al2 = safe_text(r"kernel ridge · $\lambda = 0.3$ · sin intercepto", size=20, color=MUTED).next_to(
             al, DOWN, buff=0.15)
         self.play(Write(al), FadeIn(al2))
-        self.beat("58")
+        self.beat("135")
         objective = tex(r"\|\mathbf{y}-K\boldsymbol\alpha\|^2 + \lambda\boldsymbol\alpha^\top K\boldsymbol\alpha", size=26,
                         max_width=5.0).next_to(al2,DOWN,buff=0.25)
         self.play(Write(objective))
 
-        self.beat("59")
+        self.beat("136")
         f = ax.plot(lambda x: float(rbf_f(x)[0]), x_range=[-3.6, 3.6], color=PURPLE,
                     stroke_width=6)
         self.play(FadeOut(objective), bm.animate.set_stroke(opacity=0.3), Create(f), run_time=1.8)

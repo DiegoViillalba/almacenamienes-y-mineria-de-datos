@@ -35,10 +35,7 @@ class ReluSection:
 
     # ------------------------------------------------------------------
     def relu_1d(self) -> None:
-        self.beat("19–21 min. Primero en UNA dimensión. Bélgica está en el centro de la recta: "
-                  "ningún umbral único la separa. Construimos una función con ReLU, una a la "
-                  "vez: cada ReLU agrega un «codo» en su umbral. Pida que predigan la forma de "
-                  "la suma antes de la cuarta.")
+        self.beat("relu_recta")
         self.start("ReLU en una recta", "Sumar codos para construir un escalón", PURPLE)
         ax = Axes(x_range=[0, 10, 1], y_range=[-0.6, 1.6, 0.5], x_length=10.5, y_length=3.4,
                   tips=False, axis_config={"color": GRID, "stroke_width": 2})
@@ -81,10 +78,7 @@ class ReluSection:
                 self.play(Transform(total, new_total), FadeOut(term))
         self.play(FadeOut(q))
 
-        self.beat("21–22 min. Umbral en 0.5: la suma supera 0.5 exactamente en [3.5, 6.5]. "
-                  "Cuatro neuronas ReLU y una suma lograron lo que ninguna recta podía: un "
-                  "intervalo. La función es lineal a trozos; los codos están donde cada neurona "
-                  "se enciende.")
+        self.beat("relu_intervalo")
         th = DashedLine(ax.c2p(0, 0.5), ax.c2p(10, 0.5), color=MUTED, dash_length=0.12)
         thl = MathTex("0.5", font_size=28, color=MUTED).next_to(th, LEFT, buff=0.1)
         band = Rectangle(width=nl.n2p(6.5)[0] - nl.n2p(3.5)[0], height=0.5, stroke_width=0,
@@ -98,10 +92,7 @@ class ReluSection:
 
     # ------------------------------------------------------------------
     def relu_hinges(self) -> None:
-        self.beat("22–24 min. En el plano, una neurona ReLU es una BISAGRA: vale cero de un lado "
-                  "de su recta y crece linealmente del otro. Cuatro neuronas, una por lado del "
-                  "cuadrado, cada una mide «qué tanto me salí por este lado». Señale que las "
-                  "normales apuntan hacia afuera.")
+        self.beat("relu_bisagras")
         self.start("ReLU en el plano", "Cada neurona es una bisagra sobre su recta", PURPLE)
         X, Y = grid(300, 210)
         x0, x1, y0, y1 = SQUARE
@@ -134,11 +125,7 @@ class ReluSection:
 
     # ------------------------------------------------------------------
     def relu_square(self) -> None:
-        self.beat("24–25 min. Sumamos las cuatro bisagras y restamos de 1: s = 1 − 2·Σ ReLU. "
-                  "Dentro del cuadrado todas valen 0 y s = 1 (Bélgica); al salir por cualquier "
-                  "lado s baja y se vuelve negativa (Países Bajos). Una capa de ReLU + una suma "
-                  "= un polígono: es un «Y» de cuatro semiplanos. Las esquinas quedan recortadas "
-                  "en diagonal: ¿por qué? (ahí se suman dos bisagras).")
+        self.beat("relu_enclave")
         X, Y = grid(500, 350)
         S = square_score(X, Y)
         mv = MapView(6.3, (-3.2, -0.45, 0))
@@ -173,10 +160,7 @@ class ReluSection:
 
     # ------------------------------------------------------------------
     def relu_layers(self) -> None:
-        self.beat("25–27 min. Con eso ya se ve la receta para Baarle. Capa 1: muchas rectas "
-                  "(semiplanos). Capa 2: cada neurona combina algunas y forma un polígono (un "
-                  "enclave). Salida: suma los polígonos belgas y RESTA el contraenclave. Es una "
-                  "construcción a mano para entender; la red entrenada encontrará la suya.")
+        self.beat("relu_receta")
         self.start("La receta para Baarle", "Rectas → polígonos → unión con huecos", YELLOW)
         centers = [(-4.65, 0.1, 0), (0.0, 0.1, 0), (4.65, 0.1, 0)]
         mvs = [MapView(4.1, c) for c in centers]
@@ -209,7 +193,7 @@ class ReluSection:
         for t, mv in zip(titles, mvs):
             t.next_to(mv.frame(), UP, buff=0.2)
         subs = VGroup(
-            safe_text("semiplanos w·x + b > 0", size=19, color=MUTED),
+            safe_text("semiplanos $\\mathbf{w}^\\top\\mathbf{x} + b > 0$", size=19, color=MUTED),
             safe_text("«Y»: estar dentro de todos", size=19, color=MUTED),
             safe_text("«O» de piezas, «menos» el hueco", size=19, color=MUTED),
         )
@@ -231,11 +215,7 @@ class ReluSection:
 
     # ------------------------------------------------------------------
     def relu_folds(self) -> None:
-        self.beat("27–29 min. Otra forma de verlo: cada capa DOBLA el espacio como una hoja de "
-                  "papel. |x| = ReLU(x) + ReLU(−x) dobla la recta en el origen; los puntos de "
-                  "los dos lados quedan encimados. Pida que observen los azules: después de dos "
-                  "dobleces caen juntos y UN corte basta. Un corte en el papel doblado son "
-                  "varios cortes en el original: por eso la profundidad multiplica las regiones.")
+        self.beat("relu_papel")
         self.start("La intuición del papel doblado", "Cada capa dobla el espacio", PURPLE)
         xs = np.array([-3.7, -3.2, -2.4, -2.0, -1.6, -0.9, -0.4, 0.3, 0.8, 1.5, 1.9, 2.5, 3.1,
                        3.6])

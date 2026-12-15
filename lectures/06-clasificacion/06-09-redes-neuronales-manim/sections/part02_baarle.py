@@ -29,12 +29,7 @@ class BaarleSection:
 
     # ------------------------------------------------------------------
     def story(self) -> None:
-        self.beat("11–13 min. Baarle: Baarle-Nassau es neerlandés y Baarle-Hertog es belga, "
-                  "pero Baarle-Hertog está hecho de 20 enclaves belgas dentro de Países Bajos, "
-                  "y dentro de algunos de ellos hay 7 contraenclaves neerlandeses. La frontera "
-                  "cruza calles, cafés y hasta casas (la nacionalidad la decide la puerta). "
-                  "Aclare que el mapa es ESTILIZADO: pocos pedazos, pero con la misma rareza: "
-                  "Bélgica está partida y un pedazo tiene un hueco.")
+        self.beat("baarle_historia")
         self.start("El ejemplo de hoy", "Baarle: la frontera más rara de Europa", BLUE)
         mv = MapView(MAP_W, MAP_CENTER)
         self.mv = mv
@@ -69,11 +64,7 @@ class BaarleSection:
 
     # ------------------------------------------------------------------
     def points(self) -> None:
-        self.beat("13–14 min. Lo convertimos en un problema de clasificación: cada punto es "
-                  "una coordenada (x, y) y su etiqueta es el país. Es un clasificador como los "
-                  "de clases pasadas, sólo que con una frontera endiablada. 65 % del territorio "
-                  "es neerlandés: decir siempre «Países Bajos» ya acierta 65 %. Pregunte: "
-                  "¿cuántas rectas necesitarían para separarlo?")
+        self.beat("baarle_puntos")
         self.start("Planteamiento", "Entrada (x, y) → ¿Bélgica o Países Bajos?", BLUE)
         mv = self.mv
         frame = mv.frame()
@@ -96,11 +87,7 @@ class BaarleSection:
 
     # ------------------------------------------------------------------
     def logistic(self) -> None:
-        self.beat("14–16 min. Primer intento: una sola neurona con sigmoide, es decir, "
-                  "regresión logística. Entrenada con 4 000 puntos encuentra la mejor recta "
-                  "posible: corta el sur y acierta 75 %. Señale los enclaves: TODOS quedan del "
-                  "lado neerlandés. No es mala optimización: ninguna recta puede hacerlo mejor "
-                  "por mucho.")
+        self.beat("baarle_logistica")
         mv = self.mv
         head = self.heading("Primer intento", "Una neurona: regresión logística", YELLOW)
         old = [m for m in self.mobjects if m not in (self.branding, self.dots, self.frame)]
@@ -127,10 +114,7 @@ class BaarleSection:
 
     # ------------------------------------------------------------------
     def collapse_layers(self) -> None:
-        self.beat("16–18 min. Segundo intento, ingenuo: apilar capas, 2 → 16 → 16 → 1, pero "
-                  "SIN activación. Pregunte antes de revelar: ¿mejorará? Haga el álgebra en "
-                  "voz alta: W₃(W₂(W₁x + b₁) + b₂) + b₃ = W x + b′. Por profunda que sea, una "
-                  "red sin no linealidad es UNA neurona disfrazada.")
+        self.beat("capas_lineales_algebra")
         self.start("Segundo intento", "¿Y si apilamos muchas capas lineales?", RED)
         algebra = VGroup(
             tex(r"h_1 = W_1 x + b_1", size=36),
@@ -148,10 +132,7 @@ class BaarleSection:
                                                                                       LEFT)
         self.play(FadeIn(verdict))
 
-        self.beat("18–19 min. Lo comprobamos: entrenamos la red lineal profunda (337 "
-                  "parámetros). Su frontera es otra recta y acierta lo mismo, 75 %. Pregunta "
-                  "topológica: un semiplano es UNA pieza sin huecos; Bélgica en Baarle tiene "
-                  "cinco piezas y un hueco. Necesitamos una operación que doble el plano.")
+        self.beat("capas_lineales_prueba")
         mv = MapView(5.6, (3.55, -0.35, 0))
         img = mv.prob_image(DEEP_LINEAR, linear=True, sharp=0.6)
         w, b = collapse(DEEP_LINEAR)

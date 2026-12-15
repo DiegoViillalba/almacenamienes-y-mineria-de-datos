@@ -25,9 +25,7 @@ def pct(x: float) -> str:
 
 class CurseSection:
     def curse(self) -> None:
-        self.beat("37–38 min. Un experimento mental. Lanzamos dardos al azar sobre un cuadrado con "
-                  "un círculo inscrito. ¿Qué fracción cae dentro? Que lo estimen antes de ver los "
-                  "dardos.")
+        self.beat("dim-01")
         head = self.start("La maldición de la dimensión", "Dardos sobre un cuadrado", RED)
         U = 2.3
         sq = Square(side_length=2 * U, color=MUTED, stroke_width=3).move_to([-3.0, -0.55, 0])
@@ -47,9 +45,7 @@ class CurseSection:
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([3.3, -0.3, 0])
         self.play(LaggedStart(*[FadeIn(r, shift=LEFT * 0.2) for r in res], lag_ratio=0.35))
 
-        self.beat("38–40 min. En 3D: una esfera dentro de un cubo. Pregunte: ¿la fracción sube o "
-                  "baja? Ahora hay 8 esquinas y la esfera ocupa 52.4 %. Gire la escena y señale "
-                  "cuánto espacio queda entre la esfera y cada vértice.")
+        self.beat("dim-02")
         head = self.start("La maldición de la dimensión", "Una esfera dentro de un cubo", RED,
                           fixed=True)
         self.move_camera(phi=65 * DEGREES, theta=-40 * DEGREES, run_time=1.0)
@@ -72,15 +68,11 @@ class CurseSection:
         iblock = VGroup(ibg, info.move_to(ibg)).to_corner(DR, buff=0.4).shift(UP * 0.55)
         self.fixed(iblock)
         self.play(FadeIn(iblock))
-        self.next_slide(notes="Giro completo: la esfera parece llenar el cubo, pero cada vértice "
-                              "está lejísimos de ella.", loop=True)
+        self.beat("dim-giro", loop=True)
         self.move_camera(theta=-40 * DEGREES + TAU, run_time=8, rate_func=linear)
         self.set_camera_orientation(theta=-40 * DEGREES)
 
-        self.beat("40–41 min. Sigamos sin poder dibujar: en p dimensiones el cubo tiene 2^p "
-                  "esquinas y la bola ocupa una fracción que se desploma. En 10 dimensiones, 0.25 %; "
-                  "en 20, dos cienmillonésimas. Casi todo el volumen del cubo está en las "
-                  "esquinas, lejos del centro. Muestre la fórmula sólo después de las barras.")
+        self.beat("dim-03")
         head = self.start("La maldición de la dimensión", "¿Cuánto del cubo ocupa la bola?", RED)
         ax = Axes(x_range=[0, len(BALL_DIMS), 1], y_range=[0, 1.05, 0.25], x_length=7.2,
                   y_length=3.9, tips=False,
@@ -102,14 +94,11 @@ class CurseSection:
             tex(r"V_p(r) = \frac{\pi^{p/2}}{\Gamma\!\left(\frac{p}{2}+1\right)}\,r^p", size=40,
                 color=INK),
             tex(r"\frac{V_p(1)}{2^p} \xrightarrow[p\to\infty]{} 0", size=40, color=RED),
-            safe_text("2^p esquinas se llevan el volumen", size=22, color=RED),
+            safe_text("$2^p$ esquinas se llevan el volumen", size=22, color=RED),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([3.95, -0.25, 0])
         self.play(LaggedStart(*[FadeIn(v, shift=LEFT * 0.2) for v in vol], lag_ratio=0.35))
 
-        self.beat("41–42 min. Segundo efecto, dentro de la propia bola. ¿Qué fracción del volumen "
-                  "está en la cáscara exterior, del 95 % al 100 % del radio? En 2D, menos del 10 %; "
-                  "en 50 dimensiones, 92 %; en 100, 99.4 %. Es como una naranja que es casi pura "
-                  "cáscara: en alta dimensión todos los puntos están 'en el borde'.")
+        self.beat("dim-04")
         head = self.swap_heading(head, "La maldición de la dimensión", "Casi todo es cáscara", RED)
         self.clear_except(head)
         c0 = np.array([-4.2, -0.55, 0])
@@ -140,11 +129,7 @@ class CurseSection:
         shell_f = tex(r"1 - 0.95^{\,p}", size=40, color=ORANGE).next_to(rows, UP, buff=0.35)
         self.play(Write(shell_f))
 
-        self.beat("42–44 min. Consecuencia para nosotros: las distancias se CONCENTRAN. Distancias "
-                  "de un punto a 500 puntos al azar, divididas entre su promedio. En 2D hay "
-                  "cercanos y lejanos; en 1000 dimensiones todos están casi a la misma distancia. "
-                  "El cociente (d_max − d_min)/d_min pasa de 82 a 0.12: el más lejano está apenas "
-                  "12 % más lejos que el más cercano.")
+        self.beat("dim-05")
         head = self.swap_heading(head, "Concentración de distancias",
                                  "Todos quedan a la misma distancia", RED)
         self.clear_except(head)
@@ -181,11 +166,7 @@ class CurseSection:
             self.wait(0.6)
             self.play(Transform(h, hist(p)), Transform(r, ratio_label(p)), run_time=1.4)
 
-        self.beat("44–45 min. Formalización (Beyer et al., 1999): si la dispersión relativa de las "
-                  "distancias tiende a cero, el cociente entre el vecino más lejano y el más "
-                  "cercano tiende a 1. Remedios: elegir variables, reducir dimensión y, sobre todo, "
-                  "notar que los datos reales NO llenan el cubo: viven cerca de una superficie de "
-                  "pocas dimensiones. Ahí entra UMAP.")
+        self.beat("dim-06")
         head = self.swap_heading(head, "Formalización", "Cuando el más cercano deja de serlo", RED)
         self.clear_except(head)
         beyer = VGroup(

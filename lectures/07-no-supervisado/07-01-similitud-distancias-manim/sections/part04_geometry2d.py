@@ -37,10 +37,7 @@ def light_plane(x_range, y_range, unit: float) -> NumberPlane:
 class Geometry2DSection:
     def geometry_2d(self) -> None:
         # ── taxi, pájaro, rey ───────────────────────────────────────────────
-        self.beat("21–22 min. Volvamos a la geometría. Para ir de A a B, avanzando 4 cuadras al "
-                  "este y 3 al norte: el taxi recorre 7, el pájaro vuela 5 y el rey del ajedrez, "
-                  "que mueve en diagonal, necesita 4 movimientos. Las tres son métricas y las tres "
-                  "dicen cosas distintas sobre el mismo par.")
+        self.beat("geo-01")
         head = self.start("Geometría", "Tres maneras honestas de medir el mismo par", BLUE)
         unit = 0.95
         plane = light_plane([0, 6, 1], [0, 4, 1], unit).move_to([-3.0, -0.7, 0])
@@ -70,9 +67,7 @@ class Geometry2DSection:
             self.play(Create(path), FadeIn(row, shift=LEFT * 0.2), run_time=1.0)
 
         # ── la bola unitaria ────────────────────────────────────────────────
-        self.beat("22–24 min. Dibujemos todos los puntos a distancia 1 del centro: la 'bola'. Con "
-                  "p = 2 es un círculo; con p = 1, un rombo (taxi); con p grande, un cuadrado "
-                  "(rey). Pregunte antes de mover p: ¿qué forma tendrá con p = 1?")
+        self.beat("geo-02")
         head = self.swap_heading(head, "La bola unitaria", "La forma cambia con p", BLUE)
         self.clear_except(head)
         unit = 1.85
@@ -117,10 +112,7 @@ class Geometry2DSection:
         names.arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([3.4, 0.0, 0])
         self.play(FadeIn(names))
 
-        self.beat("24–25 min. ¿Y con p menor que 1? La bola se vuelve una estrella: deja de ser "
-                  "convexa. Tome u = (1, 0) y v = (0, 1), ambos en la bola. Su suma mide 4 con "
-                  "p = ½, más que 1 + 1. Falla la desigualdad triangular: la convexidad de la bola "
-                  "y el axioma 4 son la misma propiedad vista desde dos lados.")
+        self.beat("geo-03")
         self.play(FadeOut(names), p.animate.set_value(2.0), run_time=1.0)
         self.play(p.animate.set_value(0.5), run_time=2.0)
         u = Arrow(o, plane.c2p(1, 0), buff=0, color=YELLOW, stroke_width=5)
@@ -136,10 +128,7 @@ class Geometry2DSection:
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.4, -0.5, 0])
         self.play(LaggedStart(*[FadeIn(f, shift=LEFT * 0.2) for f in fail], lag_ratio=0.35))
 
-        self.beat("25–26 min. Formalización: la familia de Minkowski. Vuelva a Ana y Daniel con "
-                  "edad e ingreso normalizados por rango: las diferencias son 0.111 y 0.041. "
-                  "Manhattan suma, la euclidiana compone, Chebyshev se queda con la mayor. Al "
-                  "crecer p, manda la variable con más diferencia.")
+        self.beat("geo-04")
         head = self.swap_heading(head, "Formalización", "La familia de Minkowski", BLUE)
         self.clear_except(head)
         shape.clear_updaters()
@@ -162,10 +151,7 @@ class Geometry2DSection:
         self.play(Write(order))
 
         # ── cambiar unidades estira el plano ────────────────────────────────
-        self.beat("26–27 min. Primera transformación: cambiar UNIDADES. Seis clientes y una "
-                  "consulta q. Con estas unidades, el más cercano es el de la derecha (verde). "
-                  "Pregunte: si medimos el eje horizontal en una unidad 2.5 veces más chica, ¿sigue "
-                  "siendo el más cercano?")
+        self.beat("geo-05")
         head = self.swap_heading(head, "Transformar el plano", "Cambiar unidades estira el espacio",
                                  ORANGE)
         self.clear_except(head)
@@ -184,10 +170,7 @@ class Geometry2DSection:
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([5.0, 1.2, 0])
         self.play(FadeIn(info))
 
-        self.beat("27–28 min. Estiramos el eje x por 2.5: es una transformación lineal del plano. "
-                  "El círculo verde se vuelve elipse, el vecino anterior se aleja y el nuevo más "
-                  "cercano es el de arriba. Misma fórmula euclidiana, otra respuesta: la ESCALA es "
-                  "un peso implícito.")
+        self.beat("geo-06")
         S = np.diag([STRETCH, 1.0, 1.0])
         self.play(ApplyMatrix(S, VGroup(plane, circ0), about_point=q),
                   *[d.animate.move_to(plane.c2p(*xy) + (S[:2, :2] @ xy - xy)[0] * unit * RIGHT)
@@ -209,10 +192,7 @@ class Geometry2DSection:
         self.play(FadeIn(wbg), Write(wformula), FadeIn(wnote))
 
         # ── Mahalanobis como blanqueo ───────────────────────────────────────
-        self.beat("28–29 min. Segunda transformación. Una nube con correlación 0.8. Los puntos a = "
-                  "(1, 1) y b = (1, −1) están a la misma distancia euclidiana del centro, √2: el "
-                  "círculo pasa por ambos. Pregunte: mirando la nube, ¿cuál de los dos es más "
-                  "raro?")
+        self.beat("geo-07")
         head = self.swap_heading(head, "Transformar el plano", "Mirar la nube desde su propia forma",
                                  PURPLE)
         self.clear_except(head)
@@ -233,10 +213,7 @@ class Geometry2DSection:
         eu.move_to([3.7, 1.4, 0])
         self.play(Write(eu))
 
-        self.beat("29–30 min. Aplicamos la transformación Σ^(−1/2): comprime la dirección larga de "
-                  "la nube y estira la corta, hasta dejarla redonda. Ahora a queda cerca (1.05) y b "
-                  "muy lejos (3.16). Esa distancia euclidiana DESPUÉS de transformar es la "
-                  "distancia de Mahalanobis.")
+        self.beat("geo-08")
         M = np.eye(3)
         M[:2, :2] = SIGMA_INV_HALF
         W = SIGMA_INV_HALF
@@ -254,10 +231,7 @@ class Geometry2DSection:
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).next_to(eu, DOWN, buff=0.5)
         self.play(FadeIn(res, shift=LEFT * 0.2))
 
-        self.beat("30–31 min. Regresamos al espacio original aplicando la transformación inversa. "
-                  "El círculo verde se convierte en una ELIPSE alineada con la nube: esa es la bola "
-                  "de Mahalanobis. Formalice: d_M es la euclidiana de Σ^(−1/2)(x − y). La misma "
-                  "idea de 'cambiar cómo miramos' explica estandarizar, PCA y Mahalanobis.")
+        self.beat("geo-09")
         Mi = np.eye(3)
         vals, vecs = np.linalg.eigh(SIGMA)
         Mi[:2, :2] = vecs @ np.diag(np.sqrt(vals)) @ vecs.T

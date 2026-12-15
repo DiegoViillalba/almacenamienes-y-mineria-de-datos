@@ -195,3 +195,28 @@ Los cambios se implementaron después en la edición para video. El
 [guion de grabación actualizado](guion-youtube.md) sigue la numeración nueva;
 el [README](README.md) documenta la compilación. El PDF del libro no forma
 parte de esta actualización.
+
+## Revisión del 27 de noviembre de 2026 · estilo de «Clasificadores lineales» y 3D
+
+La clase adopta el sistema de 06-08 completo, sin cambiar su línea argumental:
+
+- **Tema:** fondo carbón, texto crema, DejaVu Sans compuesta a 4×; números,
+  variables y expresiones en LaTeX. Logo blanco sin recuadro en portada y cintillo.
+  Se corrigió además que Pango partiera en dos renglones los textos largos.
+- **Marco del video:** portada nueva, objetivos con pregunta guía y ruta de cinco
+  paradas, la paradoja del 97 % como gancho tras los objetivos y un resumen final.
+- **Notas y guion:** `narracion.json` (54 estados de video + 9 sólo de aula) es la
+  fuente de las notas del HTML y de `guion-youtube.md`, generado por
+  `sincronizar_guion.py` (capítulos y descripción de YouTube con tiempos estimados).
+  La pauta de aula original, con minutos, se conserva en el campo `aula`.
+- **3D:** cono de distancia y su corte (E25–E26), puntaje como plano (E42),
+  lámina sigmoide y bandas (E43) y paisaje de la log-loss con el descenso (E46).
+- **Cálculo:** la animación de entrenamiento ahora mueve sólo los dos pesos con el
+  intercepto estandarizado fijo en su óptimo, para que la recta y el paisaje
+  compartan la misma trayectoria (log-loss 0.777 → 0.324). El ajuste final no cambia.
+- **Títulos acortados:** «El puntaje indica el lado», «Probabilidad y aciertos: dos
+  objetivos», «Un atributo a la vez»; eje x: «ingreso (miles de pesos al mes)».
+
+Verificación: `validar_calculos.py` (32 comprobaciones con SciPy), render Full HD
+completo, inspección de los 54 fotogramas finales y de cuadros intermedios de los
+giros 3D, `verificar_entrega.py` y prueba del HTML en navegador.

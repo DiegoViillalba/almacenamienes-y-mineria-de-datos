@@ -1,20 +1,18 @@
 # Guion docente · Introducción a los clasificadores
 
-**Duración:** 60 minutos. **Fuente conceptual:**
-`unidades/clasificadores/6-0-introduccion-clasificacion.qmd` (los diez
-clientes, la regla de un corte, 1-NN y 3-NN, los clientes de prueba A–E) y
+La edición compilada (`IntroClasificadores`) es la de grabación, con el mismo
+sistema que «Clasificadores lineales»: el [guion completo](guion-youtube.md)
+contiene la narración de sus 54 estados, las notas del presentador y los tiempos
+referidos al MP4 sin voz. `narracion.json` es la fuente compartida con las notas
+del HTML (tecla `S`); `sincronizar_guion.py` verifica su correspondencia con el
+render. Cada entrada conserva además la pauta de aula con minutos (`aula`).
+
+**Fuente conceptual:** `unidades/clasificadores/6-0-introduccion-clasificacion.qmd`
+(los diez clientes, el corte, 1-NN y 3-NN, los clientes de prueba A–E) y
 `6-0b-vecinos-cercanos.qmd` (escalamiento). Las métricas se profundizan en
 `6-2-metricas_clasificacion.qmd` y la regresión logística en
-`capitulo_regresion_logistica.qmd`.
-
-La versión de aula se compila como `IntroClasificadoresClase`; la escena
-`IntroClasificadores` y el HTML publicado corresponden ahora a la edición para
-video. Este guion conserva la pauta presencial de 60 minutos; para grabar usa
-[el guion de YouTube](guion-youtube.md).
-
-La presentación tiene una nota en cada estado: la tecla `S` abre
-la vista del presentador. Todos los números en pantalla se calculan en
-`sections/data.py` (`python -m sections.data` imprime el resumen usado aquí).
+`capitulo_regresion_logistica.qmd`. Todos los números salen de `sections/data.py`
+(`python -m sections.data`) y se contrastan en `validar_calculos.py`.
 
 ## Idea que recorre la clase
 
@@ -23,56 +21,56 @@ la vista del presentador. Todos los números en pantalla se calculan en
 > matriz de confusión, medida en clientes que el modelo **no vio**, dice cuál
 > se equivoca menos y **cómo** se equivoca.
 
-Un solo ejemplo en toda la clase: diez clientes (ingreso en miles de pesos al
-mes, deuda en % del ingreso, ¿pagó?). Positivo = **no paga**, la alarma que el
-banco quiere encender.
+Positivo = **no paga**, la alarma que el banco quiere encender.
 
 ## Objetivos verificables
 
-Al salir, el estudiante podrá:
-
 1. Distinguir atributos `x`, etiqueta `y` y predicción `ŷ`, y explicar qué es
    una frontera de decisión.
-2. Construir una matriz de confusión y calcular exactitud, precisión,
-   sensibilidad y F1, explicando qué pregunta responde cada una.
+2. Construir una matriz de confusión y calcular exactitud, precisión y
+   sensibilidad, explicando qué pregunta responde cada una.
 3. Clasificar un caso a mano con k-NN y explicar el efecto de k y de las
-   unidades.
-4. Interpretar una regresión logística: puntaje, sigmoide, umbral y pesos.
+   unidades; leer la distancia como un cono.
+4. Interpretar una regresión logística: puntaje como plano, sigmoide como
+   lámina doblada, umbral, pesos y entrenamiento como bajar por un paisaje.
 5. Comparar dos clasificadores en datos de prueba y argumentar cuál conviene
    según el costo de cada error.
 
-**Material:** proyector, pizarra; papel para los dos «tu turno» y el
-ejercicio final.
+## Uso en clase (60 minutos, con participación)
 
-## Secuencia minuto a minuto
+| Estados | Actividad | Minutos | Evidencia de aprendizaje |
+|---|---|---:|---|
+| 01–04 | Portada, objetivos y la paradoja del 97 % | 4 | Predicen qué hace el modelo con los impagos. |
+| 05–10 | Tabla → puntos; cliente nuevo; referencia 6/10; barrido del corte; `ŷ = f(x)` | 7 | Votan por el cliente nuevo; gritan «¡alto!» cerca de 44. |
+| 11–16 | Dos errores; clientes que viajan a la matriz; diagonal, columna y fila | 8 | Predicen la celda del cliente 6 (FP). |
+| 17–20 | Mover el corte 37.5 → 44 → 51.5 → 59 | 4 | Predicen qué barra baja. |
+| 21–24 | Cliente B; círculo; lupa con Pitágoras | 5 | Calculan √20 ≈ 4.47. |
+| **25–26** | **Cono de distancia (3D) y su corte horizontal** | 3 | Dicen qué forma tendrá la superficie; cuentan los tallos bajo el corte. |
+| 27–31 | Votación 3-NN; algoritmo; regiones k = 1, 3, 9 | 6 | Predicen qué pasa con la isla del 6. |
+| 32–37 | Unidades; estandarizar; tu turno con C; entrenamiento contra prueba | 7 | 10, 5, 6 → «paga» (falla); 1-NN 1.00 vs 0.60. |
+| 38–41 | Recta inclinada; puntaje con signo; sigmoide | 5 | Señalan el «no paga» más seguro (8) y el más dudoso (10). |
+| **42–44** | **Puntaje como plano 3D; la sigmoide lo dobla; bandas** | 4 | Explican por qué la frontera es donde el plano cruza el piso. |
+| **45–48** | Multas −log p; **paisaje 3D de la log-loss**; objetivos distintos; pesos | 5 | Explican por qué 6 y 10 conservan multa. |
+| 49–54 | Prueba A–E; matrices; umbral 0.2; ejercicio; resumen | 7 | Resuelven el ejercicio; argumentan qué error cuesta más. |
 
-| Min. | Acto / estados | Acción docente | Evidencia de aprendizaje |
-|---|---|---|---|
-| 0–2 | Portada y ruta | Pedir ejemplos de decisiones «sí/no» automáticas. | Ejemplos de la clase. |
-| 2–6 | **1 · Clasificar** | Tres decisiones cotidianas; la tabla con llaves `x` / `y`; filas que se vuelven puntos; cliente nuevo y `ŷ`. | Dicen qué columna se adivina; votan por el cliente nuevo. |
-| 6–10 | **1 · Primeras reglas** | Referencia 6/10; la recta sube con contador de errores y se detiene en 44; `ŷ = f(x)`. | Gritan «¡alto!» cerca del mínimo; nombran la excepción (6). |
-| 10–14 | **2 · Matriz** | Dos maneras de equivocarse; clientes que viajan a las celdas; nombres TP/FN/FP/TN. | Predicen la celda del cliente 6 (FP). |
-| 14–17 | **2 · Métricas** | Diagonal = exactitud, columna = precisión, fila = sensibilidad; F1. | Señalan columna y fila antes de la fórmula. |
-| 17–20 | **2 · Corte** | Mover el corte 37.5 → 44 → 51.5 → 59 con barras. | Predicen qué barra sube y cuál baja. |
-| 20–22 | **2 · Paradoja y tu turno** | 97 % de exactitud con sensibilidad 0; matriz de fraude. | 0.94, 0.67, 0.80. |
-| 22–28 | **3 · k-NN** | Cliente B; círculo creciente; lupa con Pitágoras; votación 3-NN. | Calculan √20; explican por qué gana «no paga». |
-| 28–32 | **3 · Algoritmo y regiones** | Medir, ordenar, votar; regiones k = 1, 3, 9. | Predicen qué pasa con la isla del 6. |
-| 32–34 | **3 · Unidades** | Deuda como proporción: cambian los vecinos. | Explican por qué hay que estandarizar. |
-| 34–37 | **3 · Tu turno y prueba** | Cliente C con 3-NN; clientes A–E; tabla entrenamiento/prueba. | 10, 5, 6 → «paga» (falla); 1-NN 1.00 vs 0.60. |
-| 37–41 | **4 · Recta y puntaje** | El corte gira; distancias con signo; recta numérica de `z`. | Señalan el «no paga» más seguro y el más dudoso. |
-| 41–44 | **4 · Sigmoide y bandas** | Clientes suben a la curva; `p = 0.5 ⇔ z = 0`; bandas 0.1/0.5/0.9. | Leen p del cliente 6 (0.76). |
-| 44–47 | **4 · Entrenar** | Multa −log p por cliente; la recta se acomoda; promedio baja a 0.324. | Explican por qué 6 y 10 conservan multa. |
-| 47–52 | **4 · Fórmulas y límites** | Puntaje, sigmoide, decisión, log-loss; pesos y momios; patrón XOR; tabla k-NN vs logística. | Interpretan w₂ = +0.19. |
-| 52–56 | **5 · Comparar** | Tabla de prueba; matrices lado a lado; umbral 0.2. | Argumentan qué error cuesta más. |
-| 56–58 | **5 · Ejercicio** | Cliente (20, 50) en parejas. | Resultados abajo. |
-| 58–60 | Cierre | Cuatro ideas y ticket de salida. | Respuesta escrita. |
+En los estados 3D conviene detenerse: pedir la predicción **antes** de que gire
+la cámara (¿qué forma tendrá la superficie?) y señalar después la conexión con la
+vista plana (el corte del cono es el círculo; el cruce del plano con el piso es la
+frontera; las curvas de nivel de la lámina son las bandas).
 
 ### Si el tiempo apremia
 
-- Acto 1: omitir el estado «tres decisiones» y empezar con la tabla.
-- Acto 2: saltar F1 y recorrer sólo los cortes 44 y 59.
-- Acto 3: omitir k = 9 y la trampa de unidades (mencionarla verbalmente).
-- Acto 4: omitir el estado de límites (XOR).
+- Saltar E15–E16 (recorrer sólo la exactitud y regresar al decir «sensibilidad»).
+- Recorrer sólo los cortes 44 y 59 (E18, E20).
+- Omitir k = 9 (E31) y mencionarlo verbalmente.
+- Omitir el paisaje (E46): el estado anterior ya muestra la multa bajando.
+
+### Material adicional de la edición de aula
+
+`IntroClasificadoresClase` conserva la ruta, tres decisiones cotidianas, F1, la
+paradoja del 97 % en su versión de aula, el ejercicio de fraude, la formalización
+con momios y el límite XOR. Comparte los estados 3D; no se recompiló en esta
+entrega. Sus notas son el campo `aula` de `narracion.json`.
 
 ## Cálculos de referencia
 
@@ -120,7 +118,12 @@ z = −7.57 − 0.073·ingreso + 0.188·deuda; frontera deuda ≈ 40.2 + 0.39·i
 | z | −5.27 | −3.76 | −5.21 | −3.76 | −1.14 | 1.15 | 1.90 | 2.11 | 1.54 | −0.59 |
 | p(no paga) | 0.01 | 0.02 | 0.01 | 0.02 | 0.24 | 0.76 | 0.87 | 0.89 | 0.82 | 0.36 |
 
-Exactitud de entrenamiento 0.80 (fallan 6 y 10); log-loss 0.324. Momios:
+Exactitud de entrenamiento 0.80 (fallan 6 y 10); log-loss 0.324.
+
+**Descenso de gradiente (E45–E46).** Con el intercepto estandarizado fijo en su
+óptimo, la log-loss baja 0.777 → 0.656 → 0.568 → 0.457 → 0.381 → 0.338 → 0.324
+(paso 1.0; cada punto agrupa 1, 1, 2, 3, 6 y 30 pasos). La recta inicial es casi
+vertical: z = 2.89 − 0.186·ingreso + 0.014·deuda. Momios:
 e^0.188 ≈ 1.21 por punto de deuda; e^−0.073 ≈ 0.93 por mil de ingreso.
 
 ### Prueba (A–E)

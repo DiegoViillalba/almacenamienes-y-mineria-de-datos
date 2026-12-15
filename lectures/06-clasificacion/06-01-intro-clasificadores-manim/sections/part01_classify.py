@@ -27,9 +27,7 @@ def client_table(size: float = 22) -> VGroup:
 
 class ClassifySection:
     def video_hook(self) -> None:
-        self.beat("Un modelo acierta el 97 %: ¿le confiarías tu dinero? "
-                  "Mostrar primero la exactitud. Esperar dos segundos antes de revelar "
-                  "que dice «paga» para todos.")
+        self.beat("gancho")
         self.start("Antes de empezar", "97 % de aciertos… ¿es suficiente?", YELLOW)
         dots = VGroup(*[marker(1 if i in (17, 54, 86) else 0, r=0.12)
                         for i in range(100)])
@@ -43,8 +41,7 @@ class ClassifySection:
         self.play(LaggedStart(*[FadeIn(d) for d in dots], lag_ratio=0.006),
                   FadeIn(right), run_time=1.3)
         self.wait(1.5)
-        self.beat("El modelo dice «paga» para todos. No detecta ninguno de los tres impagos. "
-                  "Una cifra de aciertos no describe cómo se equivoca. Ese es el hilo del video.")
+        self.beat("gancho-revela")
         reveal = VGroup(
             safe_text("Predicción: «todos pagan»", size=28, color=BLUE),
             safe_text("Impagos detectados: 0 de 3", size=30, color=RED, weight=BOLD),
@@ -54,33 +51,22 @@ class ClassifySection:
         self.play(FadeOut(right), FadeIn(reveal), Create(rings), run_time=0.7)
 
     def opening(self) -> None:
+        self.beat("portada")
+        self.cover()
         if self.video_mode:
+            self.beat("objetivos")
+            self.objectives()
             self.video_hook()
-        self.beat("0–1 min. Portada. Pregunte: ¿cuántas decisiones de «sí o no» toma hoy un "
-                  "banco, un hospital o su correo sin que una persona las revise? Deje que den "
-                  "dos o tres ejemplos.")
-        eyebrow = safe_text("CLASIFICACIÓN · CLASE INTRODUCTORIA", size=22, color=BLUE,
-                            weight=BOLD)
-        title = safe_text("¿Pagará el préstamo?", size=62, weight=BOLD, max_width=12.6)
-        subtitle = safe_text("Aprender a decidir a partir de ejemplos: k-NN y clasificadores "
-                             "lineales", size=28, color=MUTED, max_width=12.0)
-        course = safe_text("Almacenes y Minería de Datos", size=25, color=BLUE, weight=BOLD)
-        author = safe_text("Diego Villalba · Facultad de Ciencias · UNAM", size=20, color=MUTED)
-        logo = self.logo_lockup(width=3.65, height=1.0)
-        cover = Group(eyebrow, title, subtitle, course, author, logo).arrange(DOWN, buff=0.26)
-        self.clear()
-        self.play(FadeIn(cover, shift=UP * 0.16), run_time=0.8)
-
-        if self.video_mode:
-            self.add_branding()
             self.table_to_plane()
             self.first_rule()
             return
 
-        self.beat("1–2 min. Ruta. Anuncie el hilo: un solo ejemplo (diez clientes de una "
-                  "financiera) recorre toda la clase. Habrá dos «tu turno» y un ejercicio final.")
+        self.beat("aula-ruta")
         self.clear()
-        self.add_branding()
+        if self.branding is None:
+            self.add_branding()
+        else:
+            self.add(self.branding)
         self.start("Ruta de la clase", "Una pregunta, cinco paradas", YELLOW)
         route = VGroup(*[pill(t, c, size=24, width=5.6) for t, c in [
             ("1 · ¿Qué es clasificar?", BLUE), ("2 · ¿Cómo medimos errores?", RED),
@@ -102,10 +88,8 @@ class ClassifySection:
 
     # ------------------------------------------------------------------
     def everyday(self) -> None:
-        self.beat("2–3 min. Tres decisiones. Pregunte qué tienen en común antes de mostrar la "
-                  "línea inferior: algo que SABEMOS (izquierda) y una categoría que "
-                  "QUEREMOS ANTICIPAR (derecha), elegida de una lista cerrada.")
-        self.start("¿Qué es clasificar?", "Decidir una categoría a partir de lo que sabemos",
+        self.beat("aula-cotidiano")
+        self.start("¿Qué es clasificar?", "Decidir una categoría con lo que sabemos",
                    BLUE)
         cases = [
             ("un correo: remitente, palabras", "spam / no spam"),
@@ -133,10 +117,7 @@ class ClassifySection:
         self.play(FadeIn(moral, shift=UP * 0.1))
 
     def table_to_plane(self) -> None:
-        self.beat("3–4 min. La financiera prestó a diez clientes. Señale las columnas: "
-                  "ingreso y deuda se conocen ANTES de prestar (atributos, x); «¿pagó?» "
-                  "sólo se supo DESPUÉS (etiqueta, y). Pregunte: ¿qué columna querríamos "
-                  "adivinar en un cliente nuevo?")
+        self.beat("tabla")
         head = self.start("¿Qué es clasificar?", "Diez clientes que ya conocemos", BLUE)
         tbl = client_table().move_to([-2.9, -0.75, 0])
         self.play(FadeIn(tbl[0]), Create(tbl[-1]))
@@ -146,23 +127,20 @@ class ClassifySection:
         lab_col = VGroup(*[r[3] for r in tbl[:-1]])
         b1 = Brace(feat_cols, UP, color=BLUE, buff=0.08)
         b2 = Brace(lab_col, UP, color=YELLOW, buff=0.08)
-        t1 = safe_text("atributos  x", size=24, color=BLUE, weight=BOLD).next_to(b1, UP, 0.08)
-        t2 = safe_text("etiqueta  y", size=24, color=YELLOW, weight=BOLD).next_to(b2, UP, 0.08)
+        t1 = safe_text("atributos  $x$", size=24, color=BLUE, weight=BOLD).next_to(b1, UP, 0.08)
+        t2 = safe_text("etiqueta  $y$", size=24, color=YELLOW, weight=BOLD).next_to(b2, UP, 0.08)
         notes = VGroup(
-            VGroup(safe_text("x  · atributos", size=26, color=BLUE, weight=BOLD),
+            VGroup(safe_text("$x$  · atributos", size=26, color=BLUE, weight=BOLD),
                    safe_text("lo que sabemos antes de decidir", size=21, color=MUTED)
                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.08),
-            VGroup(safe_text("y  · etiqueta", size=26, color=YELLOW, weight=BOLD),
+            VGroup(safe_text("$y$  · etiqueta", size=26, color=YELLOW, weight=BOLD),
                    safe_text("la verdad, que llega después", size=21, color=MUTED)
                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.08),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to([3.9, 0.3, 0])
         self.play(GrowFromCenter(b1), FadeIn(t1), FadeIn(notes[0]))
         self.play(GrowFromCenter(b2), FadeIn(t2), FadeIn(notes[1]))
 
-        self.beat("4–5 min. Cada fila se vuelve un punto: ingreso a la derecha, deuda hacia "
-                  "arriba. Forma y color codifican la etiqueta (círculo azul = pagó; cuadrado "
-                  "naranja = no pagó). Pregunte: ¿ven ya un patrón? (Los que no pagan están "
-                  "arriba: deuda alta.)")
+        self.beat("puntos")
         plane = ClientPlane()
         pts = plane.clients()
         self.play(FadeOut(VGroup(b1, b2, t1, t2, notes)), run_time=0.4)
@@ -175,10 +153,7 @@ class ClassifySection:
         self.play(FadeIn(legend), FadeOut(tbl))
         self.plane, self.pts, self.legend = plane, pts, legend
 
-        self.beat("5–6 min. Llega un cliente nuevo (rombo amarillo): ingreso 18, deuda 35. "
-                  "Aún no sabemos su y. Pida a la clase que vote. Lo que el modelo responda "
-                  "es la PREDICCIÓN, ŷ («y gorro»): una conjetura que se compara con y cuando "
-                  "la verdad llegue.")
+        self.beat("nuevo")
         newc = plane.client(("?", 18, 35, None), unknown=True, r=0.15)
         side = VGroup(
             safe_text("Cliente nuevo", size=28, color=YELLOW, weight=BOLD),
@@ -188,11 +163,11 @@ class ClassifySection:
         self.play(GrowFromCenter(newc), FadeIn(side))
         self.play(Flash(newc[0], color=YELLOW, flash_radius=0.4))
         trio = VGroup(
-            VGroup(safe_text("x", size=34, color=BLUE, weight=BOLD),
+            VGroup(tex("x", size=44, color=BLUE),
                    safe_text("lo que medimos", size=22, color=MUTED)),
-            VGroup(safe_text("y", size=34, color=YELLOW, weight=BOLD),
+            VGroup(tex("y", size=44, color=YELLOW),
                    safe_text("la verdad (llega después)", size=22, color=MUTED)),
-            VGroup(safe_text("ŷ", size=34, color=PURPLE, weight=BOLD),
+            VGroup(tex(r"\hat{y}", size=44, color=PURPLE),
                    safe_text("lo que el modelo apuesta", size=22, color=MUTED)),
         )
         for g in trio:
@@ -204,9 +179,7 @@ class ClassifySection:
 
     def first_rule(self) -> None:
         plane, pts = self.plane, self.pts
-        self.beat("6–7 min. El modelo más tonto posible: ignorar x y decir siempre «paga» "
-                  "(la clase más frecuente). Acierta 6 de 10. Es la REFERENCIA. La "
-                  "comparación debe considerar también qué errores nos importan.")
+        self.beat("referencia")
         self.play(FadeOut(self.newc), run_time=0.4)
         head = self.swap_heading(self.table_head, "¿Qué es clasificar?",
                                  "Primera regla: no mirar nada", BLUE)
@@ -222,10 +195,7 @@ class ClassifySection:
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([3.3, 1.0, 0])
         self.play(FadeIn(base))
 
-        self.beat("7–9 min. Ahora sí miramos la deuda. Una línea horizontal sube: abajo "
-                  "decimos «paga», arriba «no paga». Siga el contador de errores (círculos "
-                  "rojos). Pida que griten «¡alto!» donde crean que hay menos errores. "
-                  "El mínimo es en 44 %: un solo error, el cliente 6.")
+        self.beat("corte")
         self.play(FadeOut(rings), FadeOut(regions), base.animate.set_opacity(0.4))
         head = self.swap_heading(head, "¿Qué es clasificar?", "Segunda regla: un corte", BLUE)
         sweep = stump_sweep()
@@ -263,11 +233,7 @@ class ClassifySection:
             pts[5], RIGHT, buff=0.25)
         self.play(FadeIn(tag6))
 
-        self.beat("9–10 min. Formalice lo que YA vieron. Un clasificador es una función f "
-                  "que toma x y devuelve una clase. La recta amarilla es su FRONTERA DE "
-                  "DECISIÓN: parte el plano en regiones. Lo aprendemos con ejemplos "
-                  "etiquetados (entrenamiento). Pregunta puente: 9 de 10 aciertos… ¿basta "
-                  "con contar aciertos?")
+        self.beat("formal")
         self.play(FadeOut(VGroup(base, err_lab, err_val, t_lab, best, tag6, marks)))
         self.swap_heading(head, "¿Qué es clasificar?", "Formalizar lo que vimos", BLUE)
         f1 = tex(r"\hat{y} = f(\mathbf{x})", size=58, color=INK)
@@ -276,7 +242,7 @@ class ClassifySection:
         f3 = tex(r"\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{10}", size=36, color=BLUE)
         lab3 = safe_text("conjunto de entrenamiento", size=20, color=MUTED)
         f4 = safe_text("frontera de decisión", size=26, color=YELLOW, weight=BOLD)
-        lab4 = safe_text("donde f cambia de respuesta", size=20, color=MUTED)
+        lab4 = safe_text("donde $f$ cambia de respuesta", size=20, color=MUTED)
         col = VGroup(f1, f2, VGroup(f3, lab3).arrange(DOWN, buff=0.1),
                      VGroup(f4, lab4).arrange(DOWN, buff=0.1)).arrange(DOWN, buff=0.42)
         col.move_to([3.3, -0.3, 0])

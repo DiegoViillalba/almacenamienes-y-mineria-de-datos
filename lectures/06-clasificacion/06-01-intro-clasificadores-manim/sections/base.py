@@ -1,40 +1,48 @@
-"""Clase base: pausas con notas, limpieza, cintillo y encabezados."""
+"""Clase base: pausas con notas, limpieza, cintillo y encabezados.
+
+Igual que en «Clasificadores lineales»: el texto hablado y la pauta del
+presentador viven en ``narracion.json``. Cada ``self.beat("clave")`` abre un
+estado; las claves de la edición para video se numeran E01, E02… en el orden
+del archivo. Las entradas con ``"solo_aula": true`` sólo aparecen en la
+edición de aula y no llevan número.
+"""
 from __future__ import annotations
 
-import re
+import json
+from pathlib import Path
 
 from manim import *
 from manim_slides import Slide
 
-from sections.theme import BG, BLUE, GRID, INK, LOGO_PATH, MUTED, PANEL, safe_text
+from sections.theme import BG, BLUE, GRID, INK, LOGO_PATH, MUTED, safe_text
+
+NARRATION: dict = json.loads(
+    (Path(__file__).resolve().parents[1] / "narracion.json").read_text())
+VIDEO_KEYS = [k for k, e in NARRATION.items() if not e.get("solo_aula")]
 
 
 class BaseSlide:
     """Mezcla con utilidades de composición para ``Slide``.
 
-    Convención de notas: ``beat(notas)`` se llama *antes* de las animaciones de
+    Convención de notas: ``beat(clave)`` se llama *antes* de las animaciones de
     un estado; Manim Slides asocia esas notas con el estado que empieza.
     """
 
     branding: Group | None = None
-    video_mode = False
+    video_mode = True
 
-    def beat(self: Slide, notes: str, *, loop: bool = False) -> None:
-        if self.renderer.time > 0:
-            # Registrar el estado ya asentado, incluidos los cambios de orden
-            # que ocurren fuera de play(). El HTML pausa sobre este fotograma.
-            self.wait(0.25)
+    def beat(self: Slide, key: str, *, loop: bool = False) -> None:
+        # Fotograma estable antes de cada corte (también a 15 fps).
+        if self.mobjects:
+            self.wait(0.4)
+        entry = NARRATION[key]
         if self.video_mode:
-            # Los tiempos del aula no son marcas de edición del video.
-            notes = re.sub(r"\b\d+(?:[–−-]\d+)?\s*min\.?\s*", "", notes)
-            notes = notes.replace("Pida a la clase", "Invite a quien mira")
-            notes = notes.replace("con la clase", "con quien mira")
-            notes = notes.replace("en parejas", "individual, pausando el video")
-            notes = notes.replace("Pida que griten «¡alto!»", "Invite a predecir el mejor corte")
-            notes = notes.replace("No revele el círculo hasta que la mayoría tenga respuesta",
-                                  "Invitar a pausar antes de revelar el círculo")
-            notes = notes.replace("en papel", "al pausar el video")
-            notes = "Grabación · " + notes
+            assert not entry.get("solo_aula"), f"{key} es sólo de aula"
+            n = VIDEO_KEYS.index(key) + 1
+            notes = (f"E{n:02} · {entry['title']}\n\nNarración: {entry['narration']}"
+                     f"\n\nPresentador: {entry['presenter']}")
+        else:
+            notes = f"Aula · {entry['title']}\n\n{entry.get('aula', entry['presenter'])}"
         self.next_slide(notes=notes, loop=loop)
 
     def clear(self: Slide, run_time: float = 0.45) -> None:
@@ -48,25 +56,22 @@ class BaseSlide:
                 sub.clear_updaters()
         self.remove(*removable)
 
-    def logo_lockup(self: Slide, *, width: float, height: float) -> Group:
-        box = RoundedRectangle(corner_radius=0.10, width=width, height=height,
-                               stroke_color=GRID, stroke_width=1.2, stroke_opacity=0.65,
-                               fill_color=BG, fill_opacity=0.35)
+    def logo_lockup(self: Slide, *, width: float, height: float | None = None) -> ImageMobject:
+        """Logo blanco de la Facultad, sin recuadro: se apoya directo sobre el fondo."""
         logo = ImageMobject(str(LOGO_PATH))
-        logo.scale_to_fit_width(width - 0.26)
-        if logo.height > height - 0.18:
-            logo.scale_to_fit_height(height - 0.18)
-        logo.move_to(box)
-        return Group(box, logo)
+        logo.scale_to_fit_width(width)
+        if height is not None and logo.height > height:
+            logo.scale_to_fit_height(height)
+        return logo
 
     def add_branding(self: Slide) -> None:
         bar = Rectangle(width=config.frame_width, height=0.40, stroke_width=0,
-                        fill_color=PANEL, fill_opacity=0.98).to_edge(DOWN, buff=0)
+                        fill_color=BG, fill_opacity=0.98).to_edge(DOWN, buff=0)
         rule = Line(LEFT * config.frame_width / 2, RIGHT * config.frame_width / 2,
                     color=GRID, stroke_width=1.5).move_to([0, -3.59, 0])
         signature = safe_text("Diego Villalba  ·  Almacenes y Minería de Datos",
                               size=13, color=MUTED).move_to([-4.75, -3.80, 0])
-        logo = self.logo_lockup(width=1.42, height=0.34).move_to([6.12, -3.80, 0])
+        logo = self.logo_lockup(width=1.25, height=0.30).move_to([6.20, -3.80, 0])
         self.branding = Group(bar, rule, signature, logo).set_z_index(100)
         self.add(self.branding)
 

@@ -63,16 +63,10 @@ class CnnSection:
     def cnn(self) -> None:
         self.flatten_problem()
         self.convolution()
-        self.cnn_stack()
-        self.timeline()
 
     # ------------------------------------------------------------------
     def flatten_problem(self) -> None:
-        self.beat("48–50 min. Baarle tenía dos entradas. ¿Y una foto? Una red densa necesita un "
-                  "VECTOR: hay que aplanar la imagen fila por fila. Pregunte: ¿qué se pierde? "
-                  "(los píxeles vecinos de arriba y abajo quedan lejos). Y el costo: una foto "
-                  "224 × 224 a color tiene 150 528 números; una capa densa de 1 000 neuronas ya "
-                  "son 150 millones de pesos.")
+        self.beat("cnn_aplanar")
         self.start("¿Y si la entrada es una imagen?", "Aplanar destruye la vecindad", PINK)
         g = pixel_grid(SMILE, 0.42).move_to([-4.3, 0.0, 0])
         self.play(LaggedStart(*[FadeIn(c) for c in g], lag_ratio=0.01))
@@ -92,24 +86,24 @@ class CnnSection:
                          color=YELLOW).move_to([1.5, -0.25, 0])
         self.play(Create(hl), FadeIn(note))
         nums = VGroup(
-            VGroup(safe_text("foto 224 × 224 × 3", size=24, color=MUTED),
-                   safe_text(f"{fmt_int(DENSE_IN)} entradas", size=28, color=INK, weight=BOLD)
-                   ).arrange(DOWN, aligned_edge=LEFT, buff=0.1),
-            VGroup(safe_text(f"capa densa de {fmt_int(DENSE_HIDDEN)} neuronas", size=24,
-                             color=MUTED),
-                   safe_text(f"{fmt_int(DENSE_PARAMS)} pesos", size=28, color=RED,
-                             weight=BOLD)).arrange(DOWN, aligned_edge=LEFT, buff=0.1),
-            safe_text("y un gato movido 10 píxeles es otro vector", size=22, color=MUTED),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.35).move_to([1.6, -2.0, 0])
+            VGroup(safe_text("dígito 28 × 28", size=22, color=MUTED),
+                   safe_text("784 entradas", size=26, color=INK, weight=BOLD)
+                   ).arrange(DOWN, aligned_edge=LEFT, buff=0.08),
+            VGroup(safe_text("foto 224 × 224 × 3", size=22, color=MUTED),
+                   safe_text(f"{fmt_int(DENSE_IN)} entradas", size=26, color=INK, weight=BOLD)
+                   ).arrange(DOWN, aligned_edge=LEFT, buff=0.08),
+            VGroup(safe_text(f"densa de {fmt_int(DENSE_HIDDEN)} neuronas", size=22, color=MUTED),
+                   safe_text(f"{fmt_int(DENSE_PARAMS)} pesos", size=26, color=RED, weight=BOLD)
+                   ).arrange(DOWN, aligned_edge=LEFT, buff=0.08),
+        ).arrange(RIGHT, aligned_edge=UP, buff=0.45).move_to([2.1, -1.7, 0])
+        shift_note = safe_text("y un gato movido 10 píxeles es otro vector", size=21, color=MUTED
+                               ).move_to([2.1, -2.75, 0])
+        nums.add(shift_note)
         self.play(LaggedStart(*[FadeIn(n, shift=UP * 0.1) for n in nums], lag_ratio=0.3))
 
     # ------------------------------------------------------------------
     def convolution(self) -> None:
-        self.beat("50–52 min. La convolución: en lugar de un peso por píxel, un FILTRO pequeño "
-                  "(3 × 3 = 9 pesos) que se desliza por toda la imagen; en cada posición hace "
-                  "lo mismo que una neurona: suma ponderada. Este filtro (−1, 0, 1) detecta "
-                  "bordes verticales: vale 0 en zonas planas y 3 donde la imagen pasa de oscuro "
-                  "a claro. Pida que calculen la primera casilla antes de animar.")
+        self.beat("cnn_convolucion")
         self.start("Convolución", "Un filtro pequeño que se desliza", PINK)
         cell = 0.62
         img = pixel_grid(IMG, cell, numbers=True, on=INK).move_to([-4.2, -0.35, 0])
@@ -163,12 +157,7 @@ class CnnSection:
 
     # ------------------------------------------------------------------
     def cnn_stack(self) -> None:
-        self.beat("52–54 min. Una CNN apila: convolución + ReLU (muchos filtros, cada uno un "
-                  "mapa de rasgos), pooling que reduce el tamaño, y repetir. Las primeras capas "
-                  "ven bordes; las siguientes, texturas y partes; las últimas, objetos. Al final "
-                  "hay una capa densa: HIPERPLANOS, como en Baarle, pero en un espacio de rasgos "
-                  "aprendido. La primera capa de 64 filtros 3×3×3 tiene 1 728 pesos, no 150 "
-                  "millones.")
+        self.beat("cnn_pila")
         self.start("Redes convolucionales", "Rasgos cada vez más abstractos", PINK)
         specs = [  # (ancho, alto, profundidad, color, etiqueta, abajo)
             (2.2, 2.2, 0.15, INK, "imagen", "224×224×3"),
@@ -211,22 +200,19 @@ class CnnSection:
 
     # ------------------------------------------------------------------
     def timeline(self) -> None:
-        self.beat("54–56 min. Una historia corta. 1958: perceptrón (una neurona, una recta). "
-                  "1969: Minsky y Papert muestran que no resuelve XOR, y el campo se enfría. "
-                  "1986: retropropagación popularizada. 1998: LeNet lee cheques. 2012: AlexNet "
-                  "(CNN + GPU + ReLU) gana ImageNet por mucho. 2015: ResNet, 152 capas. 2017 y "
-                  "2020: Transformers y ViT. La idea geométrica de hoy sigue debajo de todo.")
+        self.beat("historia")
         self.start("De dónde viene y a dónde fue", "Setenta años en una recta", PINK)
         ln = Line([-6.4, -0.2, 0], [6.4, -0.2, 0], color=GRID, stroke_width=4)
         events = [
             (1958, "Perceptrón", "una neurona = una recta", TEAL),
             (1969, "XOR", "límite de lo lineal", RED),
             (1986, "Backprop", "entrenar capas ocultas", RED),
+            (1989, "Aprox. universal", "una capa basta… en teoría", YELLOW),
+            (1997, "LSTM", "memoria larga en RNN", PINK),
             (1998, "LeNet-5", "CNN lee dígitos", PINK),
-            (2012, "AlexNet", "CNN + GPU + ReLU", PINK),
-            (2015, "ResNet", "152 capas", PURPLE),
+            (2012, "AlexNet", "CNN + GPU + ReLU", PURPLE),
+            (2015, "ResNet", "152 capas con atajos", PURPLE),
             (2017, "Transformer", "atención", YELLOW),
-            (2020, "ViT", "imágenes como parches", YELLOW),
         ]
         x0, x1 = -5.7, 5.7
         self.play(Create(ln))
@@ -236,8 +222,8 @@ class CnnSection:
             up = k % 2 == 0
             d = Dot([x, -0.2, 0], radius=0.09, color=col)
             yr_t = safe_text(str(yr), size=20, color=col, weight=BOLD)
-            nm = safe_text(name, size=22, color=INK, weight=BOLD)
-            ds = safe_text(desc, size=17, color=MUTED, max_width=1.9)
+            nm = safe_text(name, size=20, color=INK, weight=BOLD, max_width=1.7)
+            ds = safe_text(desc, size=16, color=MUTED, max_width=1.6)
             block = VGroup(yr_t, nm, ds).arrange(DOWN, buff=0.08)
             stem = Line([x, -0.2, 0], [x, 0.55 if up else -0.95, 0], color=col, stroke_width=2)
             if up:

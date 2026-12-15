@@ -1,7 +1,43 @@
 # Revisión y storyboard para YouTube
 
-Edición española, 20 de noviembre de 2026. Clase específica 06-08; la introducción
-06-01 se consulta como referencia visual y no se modifica.
+Edición española, 20 de noviembre de 2026; ampliada el 23 de noviembre de 2026
+con el contenido y la línea argumental de la clase de referencia *Linear
+Classifiers* (lec03). Clase específica 06-08; la introducción 06-01 se consulta
+como referencia visual y no se modifica.
+
+## Ampliación del 23 de noviembre de 2026 (135 estados)
+
+Se añadieron 70 estados a los 65 anteriores, sin reescribir los existentes
+(salvo la agenda, la tabla comparativa y el cierre, que ahora incluyen SVM,
+pérdida y regularización). Hilo: marco de pérdida empírica (14–23) →
+MCO con matrices y verosimilitud (32–38) → sigmoide, pérdida
+logística, descenso de gradiente, **parábola contra sigmoide** (61–63),
+SGD y log-odds (51–55, 58–60, 67–76) → perceptrón como
+pérdida y SVM (77–89) → receta general y regularización (90–95) →
+softmax, entropía cruzada, multiclase y trucos numéricos (102–117).
+La tabla de cobertura tema por tema está en el README.
+
+Decisiones de contenido:
+
+- **Parábola contra sigmoide.** Un parámetro (la pendiente de los seis
+  estudiantes centrados). MCO es una parábola de curvatura constante 5.83;
+  con η = 1/curvatura, un paso cae en w* = 0.4 desde cualquier inicio. La
+  logística tiene curvatura variable (cota 0.729); con η = 1/L_máx, el descenso
+  tarda 12, 15 y 36 pasos desde w₀ = −3, 2 y 6 (a 0.02 del mínimo). Se
+  itera de verdad en `data_extra.py`. Newton se menciona con su límite: desde
+  w₀ = 2 converge en cuatro pasos, desde w₀ = 4 se dispara.
+- **Mismos seis estudiantes.** Los ejemplos numéricos de pérdida 0–1, matrices,
+  bisagra y pérdida logística reutilizan la recta de MCO y la logística
+  ajustada; el promedio de la pérdida con y = ±1 (0.413) coincide con el de
+  y ∈ {0, 1} y se verifica.
+- **Plano de los pesos de la SVM.** Sin sesgo, sólo para poder dibujar en 2D las
+  restricciones y el círculo que toca la región factible. El margen blando usa
+  λ = 0.01 y λ = 4 en un ejemplo dado; en la práctica λ se elige por validación.
+- **L1 y L2.** Se ilustran con una pérdida cuadrática (isótropa para L1, de
+  forma cerrada); no se afirma que L1 anule pesos en general.
+- **Softmax.** Los puntajes (−2.85, 0.86, 0.28) con tercera clase correcta
+  conducen softmax, entropía cruzada (1.04) y bisagra multiclase (1.58); a
+  partir de 1.86 la bisagra llega a 0 y la entropía cruzada no.
 
 ## Secuencia que se implementa
 
@@ -44,9 +80,9 @@ Además: [modelos lineales](https://scikit-learn.org/stable/modules/linear_model
 [kernel ridge](https://scikit-learn.org/stable/modules/kernel_ridge.html).
 Estas fuentes apoyan la distinción entre objetivo, supuestos y forma de la frontera.
 
-## Registro de validación
+## Registro de validación (entrega del 20 de noviembre de 2026, 65 estados)
 
-Entrega completada el 20 de noviembre de 2026.
+Entrega previa a la ampliación; el registro de la ampliación está al final.
 
 - Tres iteraciones de prueba a 854 × 480 y 15 fps, seguidas de render completo
   a 1920 × 1080 y 30 fps. El pase editorial final reutilizó caché de Manim;
@@ -85,3 +121,43 @@ Evidencia local reproducible (ignorada por Git): `media/qa/fullhd/` contiene
 fotogramas y hojas de contacto; `media/qa/transitions/` conserva muestras
 intermedias y el pase de correcciones. El HTML y el MP4 contienen animaciones
 sin voz: no constituyen un video narrado terminado.
+
+## Registro de validación de la ampliación (23 de noviembre de 2026)
+
+- Todas las cifras de los actos añadidos salen de `sections/data_extra.py` y se
+  contrastan en `validar_calculos.py`: gradientes por diferencias finitas, la
+  parábola de un paso y los 12/15/36 pasos de la logística, SVM duro y blando con
+  un segundo optimizador (KKT en el plano de pesos), formas cerradas de L1/L2,
+  gradiente de softmax y estabilidad numérica de sus trucos.
+- Pruebas por acto a 854 × 480 y 15 fps (seis actos nuevos o tocados) y varias
+  rondas de correcciones de composición: títulos que se envolvían, columnas que
+  se salían del cuadro, rótulos superpuestos, curvas recortadas por la ventana,
+  `$…$` dentro de etiquetas LaTeX, y un cuadro que mostraba el inicio de la
+  logística fuera de la gráfica.
+- Render completo a 1920 × 1080 y 30 fps: 135 estados, MP4 de 821.61 s sin audio,
+  HTML de 71 318 096 bytes con los 135 videos idénticos al render y sin recursos
+  remotos. Guion de 8 313 palabras sincronizado con E01–E135.
+- Inspección de los fotogramas finales de los 70 estados nuevos en Full HD y de
+  E02, E130 y E135. Las notas del HTML se contrastaron contra `narracion.json`.
+- Sin freeze, sin PDF del libro, sin push. La prueba interactiva en navegador no
+  se repitió en esta ampliación.
+
+## Registro de la serie de tres videos (23 de noviembre de 2026)
+
+- La clase se organiza como tres videos con título temático, pregunta guía,
+  objetivos («Al terminar podrás…»), resumen y adelanto del siguiente. Títulos:
+  «Clasificadores lineales (1/3): Fronteras de decisión, perceptrón y mínimos
+  cuadrados», «(2/3): Regresión logística, descenso de gradiente y SVM» y
+  «(3/3): Clasificación multiclase, softmax y kernels». Se editan en
+  `sections/part_series.py`.
+- Siete estados nuevos (142 en total). Ya existían pausas de predicción antes de
+  los puntos lejanos (E39) y de los umbrales en una dimensión (E125), de modo que
+  sólo se añadió una antes de comparar la parábola con la sigmoide (E64).
+- Capítulos y descripciones de YouTube (borrador) generados por
+  `sincronizar_guion.py` con tiempos estimados a 120 palabras por minuto; deben
+  sustituirse por los tiempos reales tras grabar. Las lecturas sugeridas citan
+  Bishop (PRML), Hastie–Tibshirani–Friedman (ESL) y las notas de Stanford CS231n a
+  nivel de capítulo; conviene confirmar las secciones exactas antes de publicar.
+- Render completo Full HD, HTML autónomo con 142 videos idénticos al render y
+  guion sincronizado. Sin freeze, sin PDF, sin push; sin prueba interactiva en
+  navegador.

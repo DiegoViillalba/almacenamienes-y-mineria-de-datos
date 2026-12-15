@@ -30,9 +30,7 @@ def slerp_arc(u: np.ndarray, v: np.ndarray, radius: float, color: str) -> Parame
 
 class Views3DSection:
     def views_3d(self) -> None:
-        self.beat("31–32 min. Tres textos contados por palabras (datos, minería, fútbol). d1 = "
-                  "(3, 2, 0); d2 = (6, 4, 0) es d1 escrito dos veces; d3 = (0, 1, 3) habla de "
-                  "fútbol. Pregunte: ¿qué par debería estar más cerca?")
+        self.beat("v3d-01")
         head = self.start("Cambiar el punto de vista", "Tres documentos en el espacio de palabras",
                           PURPLE, fixed=True)
         self.move_camera(phi=PHI0, theta=THETA0, zoom=1.0, run_time=1.2)
@@ -69,10 +67,7 @@ class Views3DSection:
         self.fixed(pblock)
         self.play(Create(l12), Create(l13), FadeIn(pblock))
 
-        self.beat("32–34 min. Cambiemos la manera de mirar: nos quedamos sólo con la DIRECCIÓN de "
-                  "cada vector, llevándolo a la esfera unitaria. d1 y d2 caen en el mismo punto: "
-                  "son el mismo tema. El ángulo entre d1 y d3 es de 80°. Gire la escena con el "
-                  "grupo y pida describir qué se perdió (la longitud del texto).")
+        self.beat("v3d-02")
         R = 2.1
         sphere = Sphere(radius=R, resolution=(18, 36), fill_opacity=0.10, stroke_width=0.4,
                         checkerboard_colors=[PURPLE, PURPLE]).set_stroke(PURPLE, opacity=0.25)
@@ -96,16 +91,11 @@ class Views3DSection:
         pblock2 = VGroup(pbg2, panel2.move_to(pbg2)).to_corner(DR, buff=0.4).shift(UP * 0.55)
         self.fixed(pblock2)
         self.play(FadeIn(pblock2))
-        self.next_slide(notes="Giro completo de la esfera. Deje que la vista haga el trabajo.",
-                        loop=True)
+        self.beat("v3d-giro1", loop=True)
         self.move_camera(theta=THETA0 + TAU, run_time=8, rate_func=linear)
         self.set_camera_orientation(theta=THETA0)
 
-        self.beat("34–35 min. Formalización. El coseno compara direcciones. Sobre la esfera, la "
-                  "distancia euclidiana entre vectores unitarios y el coseno están atados: "
-                  "‖u − v‖² = 2(1 − cos θ). Pero 1 − cos NO es métrica: con tres direcciones a 0°, "
-                  "45° y 90°, el rodeo cuesta 0.59 y el camino directo 1. El ángulo θ sí cumple "
-                  "los cuatro axiomas.")
+        self.beat("v3d-03")
         head = self.start("Formalización", "Coseno: similitud, no métrica", PURPLE)
         f1 = tex(r"\cos\theta = \frac{\mathbf{x}^\top\mathbf{y}}{\lVert\mathbf{x}\rVert\,"
                  r"\lVert\mathbf{y}\rVert}, \qquad d_{\cos} = 1-\cos\theta", size=40, color=INK)
@@ -134,8 +124,7 @@ class Views3DSection:
         self.play(LaggedStart(*[FadeIn(t, shift=LEFT * 0.2) for t in tri], lag_ratio=0.4))
 
         # ── proyectar crea vecinos falsos ───────────────────────────────────
-        self.beat("35–36 min. Ahora el caso contrario: mirar MENOS. Desde arriba vemos una sola "
-                  "nube. Pregunte: ¿cuántos grupos hay? Casi todos dirán uno.")
+        self.beat("v3d-04")
         head = self.start("Mirar desde otro ángulo", "¿Cuántos grupos ves?", BLUE, fixed=True)
         dots_a = VGroup(*[Dot3D(p * 1.05, radius=0.07, color=BLUE, resolution=(6, 6)) for p in PROJ_A])
         dots_b = VGroup(*[Dot3D(p * 1.05, radius=0.07, color=BLUE, resolution=(6, 6)) for p in PROJ_B])
@@ -144,10 +133,7 @@ class Views3DSection:
                           axis_config={"color": GRID, "stroke_width": 1.5, "include_ticks": False})
         self.play(Create(axes), FadeIn(dots_a), FadeIn(dots_b), run_time=1.0)
 
-        self.beat("36–37 min. Giramos: eran dos grupos separados en la tercera dimensión. Lo que "
-                  "vimos era una PROYECCIÓN, y proyectar nunca aleja: ‖Px − Py‖ ≤ ‖x − y‖. Al "
-                  "reducir dimensión las distancias sólo pueden encogerse y aparecen vecinos "
-                  "falsos. Ya lo vimos con la regla 'sólo edad'. Recuérdelo para UMAP.")
+        self.beat("v3d-05")
         self.move_camera(phi=78 * DEGREES, theta=-20 * DEGREES, run_time=2.4,
                          added_anims=[dots_b.animate.set_color(ORANGE)])
         law = VGroup(
@@ -159,7 +145,6 @@ class Views3DSection:
         lblock = VGroup(lbg, law.move_to(lbg)).to_corner(DL, buff=0.4).shift(UP * 0.55)
         self.fixed(lblock)
         self.play(FadeIn(lblock))
-        self.next_slide(notes="Giro lento para que se vea la separación desde varios ángulos.",
-                        loop=True)
+        self.beat("v3d-giro2", loop=True)
         self.move_camera(theta=-20 * DEGREES + TAU, run_time=8, rate_func=linear)
         self.set_camera_orientation(theta=-20 * DEGREES)

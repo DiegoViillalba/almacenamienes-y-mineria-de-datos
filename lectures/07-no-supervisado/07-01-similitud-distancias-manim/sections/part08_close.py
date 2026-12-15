@@ -15,10 +15,7 @@ from sections.theme import (BLUE, GREEN, GRID, INK, MUTED, ORANGE, PINK, PURPLE,
 
 class CloseSection:
     def close_gower(self) -> None:
-        self.beat("54–55 min. Volvemos con Ana. Para variables mixtas, Gower promedia contribuciones "
-                  "en [0, 1]: diferencia sobre rango para las numéricas, 0/1 para las categóricas. "
-                  "Con pesos iguales gana Carla. Pregunte: ¿qué decisión implícita tomó Gower? Un "
-                  "desacuerdo de canal pesa lo mismo que 27 años de edad.")
+        self.beat("cierre-01")
         head = self.start("Volver con Ana", "Gower: medir con variables mixtas", YELLOW)
         g = tex(r"d_G(\mathbf{x},\mathbf{y}) = \frac{\sum_j w_j\, d_j(x_j,y_j)}{\sum_j w_j},"
                 r"\quad d_j = \begin{cases} |x_j-y_j|/R_j & \text{num\'erica}\\"
@@ -44,10 +41,7 @@ class CloseSection:
         hl = SurroundingRectangle(rows[names.index(best)], color=YELLOW, buff=0.08)
         self.play(Create(hl))
 
-        self.beat("55–56 min. El negocio decide que canal y tarjeta pesen la mitad: pesos "
-                  "(1, 1, ½, ½). Las barras se mueven y ahora gana Daniel. Ninguna respuesta es la "
-                  "correcta en abstracto: medir es DECIDIR, y la decisión debe ser explícita y "
-                  "justificada con el problema.")
+        self.beat("cierre-02")
         new_rows = VGroup()
         for k, n in enumerate(names):
             r = rows[k]
@@ -66,9 +60,7 @@ class CloseSection:
         self.play(Write(msg))
 
     def challenge(self) -> None:
-        self.beat("56–58 min. Reto en parejas, 90 segundos. Para cada conjunto, elijan una distancia "
-                  "o similitud y digan qué axioma o qué transformación les preocupa. No revele "
-                  "hasta que cada pareja haya escrito sus cuatro respuestas.")
+        self.beat("cierre-03")
         head = self.start("Reto en parejas", "¿Con qué medirías el parecido?", GREEN)
         cases = [
             ("Canastas de compra", "qué compró cada cliente (sí/no)", "Jaccard",
@@ -102,21 +94,16 @@ class CloseSection:
         self.play(LaggedStart(*[FadeIn(VGroup(c[0], c[1], c[2]), shift=UP * 0.15) for c in cards],
                               lag_ratio=0.2))
 
-        self.beat("Revele una por una y pida a una pareja distinta que justifique cada respuesta. "
-                  "Errores frecuentes: euclidiana sobre conteos de texto (confunde longitud con "
-                  "tema) y coincidencia simple en canastas (las coausencias inflan la similitud).")
+        self.beat("cierre-04")
         for c in cards:
             self.play(FadeOut(c[2]), FadeIn(c[3], shift=UP * 0.1), FadeIn(c[4]), run_time=0.6)
 
     def closing(self) -> None:
-        self.beat("58–59 min. El sentido del capítulo en una línea: antes de agrupar hay que "
-                  "decidir la representación, la escala, verificar si la medida es una métrica (si "
-                  "el algoritmo lo necesita), revisar la dimensión y sólo entonces elegir algoritmo. "
-                  "Al final, el desempeño (silueta, estabilidad) se evalúa con OTRA medida.")
-        head = self.start("El sentido del capítulo", "Antes de agrupar, decidir cómo medir", TEAL)
+        self.beat("cierre-05")
+        head = self.start("Mapa de la unidad", "Medir, reducir, agrupar, evaluar", TEAL)
         steps = [("representar", "tipos de variable", BLUE), ("escalar", "pesos explícitos", ORANGE),
-                 ("¿métrica?", "4 axiomas", GREEN), ("¿dimensión?", "concentración", RED),
-                 ("algoritmo", "k-medias · UMAP", PINK), ("evaluar", "silueta ≠ distancia", YELLOW)]
+                 ("medir", "¿métrica?", GREEN), ("reducir", "PCA · UMAP", PINK),
+                 ("agrupar", "k-medias · árbol", TEAL), ("evaluar", "silueta ≠ distancia", YELLOW)]
         chips = VGroup()
         for verb, what, col in steps:
             v = safe_text(verb, size=24, color=col, weight=BOLD, max_width=1.72)
@@ -131,30 +118,33 @@ class CloseSection:
         self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.2) for c in chips], lag_ratio=0.15),
                   LaggedStart(*[GrowArrow(a) for a in arrows], lag_ratio=0.15))
         ideas = VGroup(
-            safe_text("1. Una métrica cumple 4 axiomas; similitud y desempeño son otra cosa.",
-                      size=23, color=INK),
-            safe_text("2. Transformar el espacio (escala, Σ, dirección) cambia quién es vecino.",
-                      size=23, color=INK),
-            safe_text("3. En alta dimensión las distancias se concentran; UMAP confía en lo local.",
-                      size=23, color=INK),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([0, -1.75, 0])
+            safe_text("1. Sin etiquetas, «parecido» es una decisión: distancia y escala explícitas.",
+                      size=22, color=INK),
+            safe_text("2. k-medias minimiza la variación interna; el jerárquico da todos los $K$.",
+                      size=22, color=INK),
+            safe_text("3. PCA busca la sombra de máxima varianza (lineal, global).", size=22,
+                      color=INK),
+            safe_text("4. En alta dimensión las distancias se concentran; UMAP confía en lo local.",
+                      size=22, color=INK),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to([0, -1.85, 0])
         self.play(LaggedStart(*[FadeIn(i, shift=RIGHT * 0.2) for i in ideas], lag_ratio=0.3))
 
-        self.beat("59–60 min. Ticket de salida en una hoja: (1) un ejemplo de similitud que no sea "
-                  "métrica y qué axioma falla; (2) por qué no se interpretan las distancias entre "
-                  "grupos en un mapa de UMAP. Siguiente clase: k-medias, que usa la euclidiana al "
-                  "cuadrado.")
+        self.beat("cierre-06")
         head = self.swap_heading(head, "Ticket de salida", "Antes de irte, responde", YELLOW)
         self.clear_except(head)
         qs = VGroup(
-            safe_text("1. Da una similitud que no sea métrica. ¿Qué axioma falla?", size=28,
+            safe_text("1. Da una similitud que no sea métrica. ¿Qué axioma falla?", size=26,
                       color=INK),
-            safe_text("2. ¿Por qué no se leen las distancias entre grupos en UMAP?", size=28,
+            safe_text("2. ¿Por qué el $J$ de k-medias nunca sube, pero puede quedarse alto?",
+                      size=26, color=INK),
+            safe_text("3. ¿Qué le pasa a PCA si una variable está en metros y otra en km?",
+                      size=26, color=INK),
+            safe_text("4. ¿Por qué no se leen las distancias entre grupos en UMAP?", size=26,
                       color=INK),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.45).move_to([0, 0.4, 0])
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([0, 0.55, 0])
         self.play(LaggedStart(*[FadeIn(q, shift=RIGHT * 0.2) for q in qs], lag_ratio=0.4))
-        nxt = VGroup(safe_text("Siguiente clase", size=22, color=MUTED),
-                     safe_text("k-medias: agrupar con la euclidiana al cuadrado", size=28,
-                               color=TEAL, weight=BOLD)).arrange(DOWN, buff=0.12)
-        nxt.move_to([0, -1.8, 0])
+        nxt = VGroup(safe_text("Siguiente", size=22, color=MUTED),
+                     safe_text("DBSCAN y cómo evaluar un agrupamiento (silueta, estabilidad)",
+                               size=26, color=TEAL, weight=BOLD)).arrange(DOWN, buff=0.12)
+        nxt.move_to([0, -2.35, 0])
         self.play(FadeIn(nxt, shift=UP * 0.15))

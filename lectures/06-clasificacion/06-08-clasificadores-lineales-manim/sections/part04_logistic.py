@@ -57,7 +57,7 @@ class LogisticSection:
         return out
 
     def logistic(self) -> None:
-        self.beat("29")
+        self.beat("49")
         head = self.start("Regresión logística", "Doblar la recta para leer probabilidades",
                           GREEN)
         ax, labs, guides = prob_axes()
@@ -80,7 +80,7 @@ class LogisticSection:
                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.14).move_to([3.7, 1.2, 0])
         self.play(FadeIn(q))
 
-        self.beat("30")
+        self.beat("50")
         curve = ax.plot(lambda x: sig(LOG0 + LOG1 * x), x_range=[0, 7], color=GREEN,
                         stroke_width=5)
         self.play(FadeOut(outs), FadeOut(q), Transform(line, curve), run_time=1.8)
@@ -98,7 +98,7 @@ class LogisticSection:
             tex(rf"\hat\beta = ({LOG0:.2f},\ {LOG1:.2f})", size=30),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([1.6, 0.6, 0], aligned_edge=LEFT)
         self.play(Write(form[0]), Write(form[1]))
-        self.beat("31")
+        self.beat("51")
         self.play(Write(form[2]), Write(form[3]))
         lin = safe_text(r"dentro de $\sigma$: lo mismo de siempre", size=22, color=PURPLE,
                         weight=BOLD).next_to(form, DOWN, buff=0.35).align_to(form, LEFT)
@@ -108,15 +108,26 @@ class LogisticSection:
         self.log_head = head
         self.log_text = VGroup(form, lin)
         self.loss_bars()
+        self.sigmoid_props()
+        self.sigmoid_scale()
+        self.logistic_loss()
         self.no_formula()
+        self.gradient_descent()
+        self.step_size()
+        self.parabola_one_step()
+        self.sigmoid_many_steps()
         self.landscape()
+        self.minibatch_sgd()
+        self.sgd_derivation()
+        self.sgd_behavior()
         self.separable()
         self.mask_logistic()
+        self.log_odds()
 
     # ------------------------------------------------------------------
     def loss_bars(self) -> None:
         ax, marks = self.log_ax, self.log_marks
-        self.beat("32")
+        self.beat("52")
         head = self.swap_heading(self.log_head, "Máxima verosimilitud",
                                  "Cada punto paga −log de su probabilidad", GREEN)
         self.log_head = head
@@ -162,7 +173,7 @@ class LogisticSection:
             f"$\\beta =$ ({b0.get_value():.2f}, {b1.get_value():.2f})", size=28, color=PURPLE,
             weight=BOLD).move_to([3.9, 2.0, 0]))
         self.play(Create(bx), FadeIn(bx_t), FadeIn(hl), FadeIn(br), FadeIn(tot), FadeIn(beta_t))
-        self.beat("33")
+        self.beat("53")
         for beta in LOG_NEWTON[1:5]:
             self.play(b0.animate.set_value(float(beta[0])), b1.animate.set_value(float(beta[1])),
                       run_time=1.3)
@@ -174,7 +185,7 @@ class LogisticSection:
 
     # ------------------------------------------------------------------
     def no_formula(self) -> None:
-        self.beat("34")
+        self.beat("59")
         self.start("¿Por qué no hay fórmula?", "β queda atrapado dentro de σ", GREEN)
         left = VGroup(
             safe_text("Mínimos cuadrados", size=28, color=BLUE, weight=BOLD),
@@ -200,13 +211,13 @@ class LogisticSection:
         box = SurroundingRectangle(right[1][0][3:8], color=RED, buff=0.06)
         self.play(Create(box))
         self.play(FadeIn(left[2]), Write(left[3]), FadeIn(left[4]))
-        self.beat("35")
+        self.beat("60")
         self.play(FadeOut(box), FadeOut(left[1]), FadeOut(right[1]))
         self.play(FadeIn(right[2]), Write(right[3]), FadeIn(right[4]))
 
     # ------------------------------------------------------------------
     def landscape(self) -> None:
-        self.beat("36")
+        self.beat("68")
         self.start("Buscar el fondo del valle", "Un salto contra muchos pasos", GREEN)
         cxL, cxR = -3.45, 3.45
         axL, decoL = param_axes(center=(cxL, -1.75, 0), width=5.4, height=1.5)
@@ -246,7 +257,7 @@ class LogisticSection:
             axL, DOWN, buff=0.42)
         self.play(FadeIn(sL))
 
-        self.beat("37")
+        self.beat("69")
         gd = np.array(LOG_GD)
         sub = gd[np.unique(np.r_[np.arange(0, 60), np.geomspace(60, len(gd) - 1, 80).astype(int)])]
         gd_path = VMobject(stroke_color=MUTED, stroke_width=2.5).set_points_as_corners(
@@ -268,7 +279,7 @@ class LogisticSection:
         sR2 = safe_text("Newton: 4–5 pasos", size=20, color=YELLOW, weight=BOLD).next_to(
             sR1, RIGHT, buff=0.4)
         self.play(FadeIn(sR2))
-        self.beat("38")
+        self.beat("70")
         caveat = VGroup(
             safe_text("Aquí: rango completo y sin separación", size=19, color=MUTED),
             safe_text("→ mínimo único", size=19, color=YELLOW, weight=BOLD),
@@ -277,7 +288,7 @@ class LogisticSection:
 
     # ------------------------------------------------------------------
     def separable(self) -> None:
-        self.beat("39")
+        self.beat("76")
         self.start("Una trampa: separabilidad perfecta", "La sigmoide se vuelve un escalón", RED)
         ax, labs, guides = prob_axes()
         marks = VGroup(*[marker(1 if y else -1, r=0.13).move_to(ax.c2p(h, y))
@@ -314,7 +325,7 @@ class LogisticSection:
 
     # ------------------------------------------------------------------
     def mask_logistic(self) -> None:
-        self.beat("40")
+        self.beat("77")
         self.start("Volver al ejemplo de los puntos lejanos", "Correctos y confiados: poca pérdida",
                    GREEN)
         plane = Plane(*MASK_BOX, height=4.6, center=(-2.6, -0.55, 0))
@@ -347,7 +358,7 @@ class LogisticSection:
                 color=GREEN),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([1.9, 0.9, 0], aligned_edge=LEFT)
         self.play(LaggedStart(*[FadeIn(i) for i in info], lag_ratio=0.3))
-        self.beat("41")
+        self.beat("78")
         caveat = VGroup(
             safe_text(r"Ambos ajustes: $L_2$, $\lambda = 0.01$",size=23,color=MUTED),
             safe_text("No es robustez general ante atípicos",size=20,color=MUTED,max_width=4.7),

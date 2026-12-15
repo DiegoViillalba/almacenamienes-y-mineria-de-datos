@@ -26,11 +26,7 @@ class CloseSection:
 
     # ------------------------------------------------------------------
     def exercise(self) -> None:
-        self.beat("56–58 min. Ejercicio individual (2 min). XOR: ninguna recta separa (0,1) y "
-                  "(1,0) de (0,0) y (1,1); es el ejemplo con el que Minsky y Papert frenaron al "
-                  "perceptrón. Con dos neuronas ReLU: h₁ = ReLU(x₁ + x₂), "
-                  "h₂ = ReLU(x₁ + x₂ − 1), ŷ = h₁ − 2h₂. Que completen la tabla y digan qué "
-                  "recta representa cada neurona.")
+        self.beat("xor_ejercicio")
         self.start("Tu turno", "XOR con dos neuronas ReLU", YELLOW)
         ax = NumberPlane(x_range=[-0.5, 1.5, 0.5], y_range=[-0.5, 1.5, 0.5], x_length=3.6,
                          y_length=3.6, background_line_style={"stroke_color": GRID,
@@ -54,10 +50,7 @@ class CloseSection:
         self.play(FadeIn(net, shift=LEFT * 0.1))
         self.play(FadeIn(tb), FadeIn(timer))
 
-        self.beat("58 min. Solución: (0,0) → 0, 0, 0; (0,1) y (1,0) → 1, 0, 1; (1,1) → 2, 1, 0. "
-                  "h₁ y h₂ son dos rectas paralelas (x₁ + x₂ = 0 y x₁ + x₂ = 1, en teal); la "
-                  "segunda neurona «dobla» la función y le quita a (1,1) lo que h₁ le dio. Con "
-                  "umbral 0.5 la región naranja es la franja 0.5 < x₁ + x₂ < 1.5.")
+        self.beat("xor_solucion")
         sol_rows = [["x₁", "x₂", "h₁", "h₂", "ŷ"]]
         cols = []
         for x, y in XOR:
@@ -79,17 +72,21 @@ class CloseSection:
 
     # ------------------------------------------------------------------
     def closing(self) -> None:
-        self.beat("59–60 min. Cierre con cuatro ideas y el ticket de salida.")
+        self.beat("cierre")
         self.start("Cierre", "Lo que nos llevamos", GREEN)
-        ideas = VGroup(*[VGroup(safe_text(n, size=30, color=c, weight=BOLD),
-                                safe_text(t, size=23)).arrange(RIGHT, buff=0.3)
+        ideas = VGroup(*[VGroup(safe_text(n, size=26, color=c, weight=BOLD),
+                                safe_text(t, size=21)).arrange(RIGHT, buff=0.3)
                          for n, t, c in [
                              ("neurona", "suma ponderada + activación = un hiperplano", TEAL),
                              ("ReLU", "sin no linealidad, cualquier red es una recta", PURPLE),
-                             ("red", "muchas rectas y pliegues → polígonos → Baarle", YELLOW),
-                             ("backprop", "regla de la cadena hacia atrás + descenso", RED),
-                             ("CNN", "filtros locales con pesos compartidos", PINK),
-                         ]]).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([0, 0.75, 0])
+                             ("profundidad", "rectas y pliegues → polígonos; más capas, más regiones", YELLOW),
+                             ("aprender", "pérdida + gradiente; backprop = regla de la cadena hacia atrás", RED),
+                             ("CNN", "filtros locales con pesos compartidos y pooling", PINK),
+                             ("RNN", "la misma celda en cada instante; la LSTM conserva la memoria", BLUE),
+                         ]])
+        for row in ideas:
+            row[0].set_width(min(row[0].width, 2.3))
+        ideas.arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([0, 0.85, 0])
         self.play(LaggedStart(*[FadeIn(i, shift=RIGHT * 0.1) for i in ideas], lag_ratio=0.25))
         ticket = VGroup(
             safe_text("Ticket de salida", size=24, color=YELLOW, weight=BOLD),
@@ -99,5 +96,5 @@ class CloseSection:
                       "triangular?", size=21, max_width=11.5),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
         box = card(ticket.width + 0.6, ticket.height + 0.4, YELLOW)
-        tg = VGroup(box, ticket.move_to(box)).move_to([0, -2.3, 0])
+        tg = VGroup(box, ticket.move_to(box)).move_to([0, -2.45, 0])
         self.play(FadeIn(tg, shift=UP * 0.1))

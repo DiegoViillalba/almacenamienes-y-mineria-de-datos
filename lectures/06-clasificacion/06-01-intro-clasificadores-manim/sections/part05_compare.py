@@ -29,9 +29,7 @@ def small_matrix(cmv: dict, center, title: str, color) -> VGroup:
 class CompareSection:
     def compare(self) -> None:
         knn, p, lr = test_predictions()
-        self.beat("52–54 min. El examen real: cinco clientes que ningún modelo vio. Pida que "
-                  "predigan en voz alta qué modelo ganará. Recorra fila por fila: real, 3-NN "
-                  "y la probabilidad de la logística. Verde = acierto, rojo = error.")
+        self.beat("prueba-tabla")
         head = self.start("Comparar y practicar", "Cinco clientes nuevos", YELLOW)
         rows = [["cliente", "ingreso", "deuda", "real", "3-NN", "logística (p)"]]
         cols = []
@@ -52,10 +50,7 @@ class CompareSection:
                        ).arrange(RIGHT, buff=0.6).move_to([0, -2.4, 0])
         self.play(FadeIn(score, shift=UP * 0.1))
 
-        self.beat("54–55 min. Las matrices, con positivo = no paga. Ambos dejan escapar al "
-                  "cliente C (falso negativo). 3-NN además da una falsa alarma con E. La "
-                  "logística tiene precisión perfecta pero misma sensibilidad. Pregunte: "
-                  "¿qué error le cuesta más al banco y qué harían?")
+        self.beat("matrices")
         self.clear()
         head = self.heading("Comparar y practicar", "¿En qué se equivoca cada uno?", YELLOW)
         self.add(head)
@@ -75,12 +70,7 @@ class CompareSection:
         row_k, row_l = mrow(mk, -3.0), mrow(ml, 4.1)
         self.play(FadeIn(row_k), FadeIn(row_l))
 
-        self.beat("55–56 min. Conecte con el acto 2: la logística da probabilidades, así que "
-                  "podemos MOVER EL UMBRAL. Si el banco teme más al impago, baja el umbral a "
-                  "0.2: C (p = 0.27) se detecta, pero E (p = 0.25) se vuelve falsa alarma. "
-                  "Sensibilidad 1, precisión 0.67. Es una demostración del efecto, "
-                  "no un umbral óptimo elegido sobre prueba. En la práctica se fija "
-                  "con validación antes de evaluar en prueba.")
+        self.beat("umbral")
         lr2 = (p >= 0.2).astype(int)
         cm_l2 = confusion(YTE, lr2)
         m2 = metrics(cm_l2)
@@ -104,10 +94,7 @@ class CompareSection:
         z = ex_score(*EX_CLIENT)
         pz = 1 / (1 + exp(-z))
         order, dist = knn_order(EX_CLIENT)
-        self.beat("56–58 min. Ejercicio en parejas (3 min). Cliente nuevo: ingreso 20, deuda "
-                  "50. (a) 3-NN con las distancias dadas. (b) Otro modelo, simplificado: "
-                  "calcular z y leer p con la tabla de σ. (c) Si resulta que SÍ pagó, ¿en qué "
-                  "celda de la matriz cae cada modelo? No revele.")
+        self.beat("ejercicio")
         self.start("Tu turno", "Clasifica a mano", YELLOW)
         dl = table([["vecino", "distancia", "clase"]] + [
             [str(TRAIN[i][0]), f"{dist[i]:.2f}", "no paga" if YTR[i] else "paga"]
@@ -136,9 +123,7 @@ class CompareSection:
         if self.video_mode:
             self.wait(4)
 
-        self.beat("58 min. Solución. (a) 10, 7 y 8: tres «no paga» → no paga. (b) z = −8 − 2 + "
-                  "12.5 = 2.5 → p ≈ 0.92 → no paga. (c) Si pagó, ambos cometen un FALSO "
-                  "POSITIVO: le negaríamos el crédito a un buen cliente.")
+        self.beat("ejercicio-sol")
         sol = VGroup(
             safe_text("(a) 10, 7, 8 → 3 votos «no paga»", size=22, color=ORANGE),
             tex(rf"(b)\ z = -8 - 2 + 12.5 = {z:.1f} \;\Rightarrow\; p \approx {pz:.2f}", size=30,
@@ -152,9 +137,10 @@ class CompareSection:
         self.closing()
 
     def closing(self) -> None:
-        self.beat("58–60 min. Cierre con cuatro ideas y el ticket de salida (individual, en "
-                  "papel). Próxima clase: árboles de decisión, una tercera manera de partir el "
-                  "plano.")
+        self.beat("cierre")
+        if self.video_mode:
+            self.summary()
+            return
         self.start("Cierre", "Lo que nos llevamos", YELLOW)
         ideas = VGroup(*[VGroup(safe_text(n, size=34, color=c, weight=BOLD),
                                 safe_text(t, size=25)).arrange(RIGHT, buff=0.3)

@@ -40,10 +40,7 @@ class NetworkSection:
 
     # ------------------------------------------------------------------
     def architecture(self) -> None:
-        self.beat("29–30 min. La red que vamos a mirar por dentro: 2 entradas (x, y), dos "
-                  "capas ocultas de 16 neuronas ReLU y una salida sigmoide. 337 parámetros. "
-                  "Se entrenó con 4 000 puntos del mapa (Adam, 6 000 épocas, entropía cruzada). "
-                  "Cada línea gris es un peso.")
+        self.beat("red_arquitectura")
         self.start("La red", "2 → 16 → 16 → 1 con ReLU", YELLOW)
         cols = [layer_column(2, -4.6, BLUE, height=1.4, r=0.2),
                 layer_column(16, -1.6, TEAL),
@@ -75,10 +72,7 @@ class NetworkSection:
 
     # ------------------------------------------------------------------
     def first_layer(self) -> None:
-        self.beat("30–32 min. Primera capa: cada una de las 16 neuronas es una recta "
-                  "w·x + b = 0, exactamente como al inicio de la clase. Estas son las 16 rectas "
-                  "que la red APRENDIÓ. Pregunte: ¿ven rectas que siguen bordes de los "
-                  "enclaves? (varias pasan muy cerca de lados de los polígonos).")
+        self.beat("red_capa1")
         self.start("Dentro de la red · capa 1", "16 neuronas = 16 rectas aprendidas", TEAL)
         mv = MapView(MAP_W, MAP_CENTER)
         self.nmv = mv
@@ -103,10 +97,7 @@ class NetworkSection:
 
     # ------------------------------------------------------------------
     def regions(self) -> None:
-        self.beat("32–34 min. Las 16 rectas parten el mapa en polígonos: dentro de cada uno, "
-                  "el conjunto de neuronas encendidas es el mismo, así que la red es una "
-                  "función LINEAL (afín) distinta en cada polígono. Con la capa 1 hay 100 "
-                  "regiones.")
+        self.beat("red_regiones1")
         mv = self.nmv
         ids1 = region_ids(layers=1)
         ids2 = region_ids(layers=2)
@@ -125,10 +116,7 @@ class NetworkSection:
         c1.move_to([3.95, 1.4, 0])
         self.play(FadeIn(c1, shift=LEFT * 0.1))
 
-        self.beat("34–35 min. La segunda capa no agrega rectas: agrega PLIEGUES. Cada neurona "
-                  "de la capa 2 corta a lo largo de una línea quebrada (morado), que se dobla "
-                  "cada vez que cruza una recta de la capa 1. Regiones: 455. La profundidad "
-                  "multiplica las regiones; el ancho sólo las suma.")
+        self.beat("red_regiones2")
         fields = hidden_fields(MLP, 1, 360, 252)
         bent = VGroup(*[mv.contour(F, PURPLE, 2.5) for F in fields])
         r2 = mv.region_image(ids2, seed=9)
@@ -151,10 +139,7 @@ class NetworkSection:
 
     # ------------------------------------------------------------------
     def decision(self) -> None:
-        self.beat("35–36 min. La salida decide, polígono por polígono, de qué lado está. La "
-                  "frontera amarilla está hecha de segmentos rectos (es lineal a trozos) y "
-                  "reproduce los enclaves y el contraenclave: 99.8 % de exactitud contra 75 % "
-                  "de la mejor recta. Señale el hueco dentro del enclave grande.")
+        self.beat("red_frontera")
         mv = self.nmv
         head = self.heading("Dentro de la red · salida", "La frontera aprendida", YELLOW)
         old = [m for m in self.mobjects if m is not self.branding and m is not self.n_base[0]]
@@ -173,19 +158,14 @@ class NetworkSection:
             VGroup(safe_text("red ReLU", size=24, color=YELLOW),
                    safe_text(f"{accuracy(MLP):.1%}", size=30, color=YELLOW, weight=BOLD)
                    ).arrange(RIGHT, buff=0.3),
-            safe_text("amarillo: frontera de la red", size=20, color=YELLOW),
+            safe_text("crema: frontera de la red", size=20, color=YELLOW),
             safe_text("punteado: frontera real", size=20, color=MUTED),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.95, 0.4, 0])
         self.play(LaggedStart(*[FadeIn(c, shift=LEFT * 0.1) for c in cmp], lag_ratio=0.2))
 
     # ------------------------------------------------------------------
     def representation_morph(self) -> None:
-        self.beat("36–38 min. La idea central del aprendizaje profundo. Tomamos cada punto y lo "
-                  "llevamos a lo que «ve» la última capa oculta (eje horizontal: la salida antes "
-                  "de la sigmoide; vertical: la dirección principal restante, en escala "
-                  "logarítmica). Pida que miren cómo los enclaves salen de su lugar y se juntan "
-                  "con el sur: en el espacio aprendido, una RECTA basta. La red aprendió una "
-                  "representación donde el problema es lineal.")
+        self.beat("red_representacion")
         self.start("Geometría del aprendizaje profundo", "La red deforma el plano hasta que una "
                    "recta basta", GREEN)
         src = MapView(6.0, (-3.4, -0.35, 0))

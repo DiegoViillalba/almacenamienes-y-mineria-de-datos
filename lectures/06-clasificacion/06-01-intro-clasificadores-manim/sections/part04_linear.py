@@ -12,9 +12,10 @@ from math import exp, log
 
 from manim import *
 
-from sections.data import (BETA, STUMP_T, TRAIN, XTR, YTR, gd_path, log_loss, logit_proba,
+from sections.data import (BETA, LOSS_LEVELS, loss_w, score, STUMP_T, TRAIN, XTR, YTR, gd_path, log_loss, logit_proba,
                            raw_coefs, stump_predict)
 from sections.plane import ClientPlane
+from sections.space3d import TOP, ClientSpace, Landscape3D
 from sections.theme import (BLUE, CLASS_COLOR, GREEN, GRID, INK, MUTED, ORANGE, PANEL, PURPLE,
                             RED, YELLOW, card, legend_item, marker, pill, safe_text, table, tex)
 
@@ -35,10 +36,7 @@ class LinearSection:
 
     def linear(self) -> None:
         b, w1, w2 = raw_coefs()
-        self.beat("37–38 min. Regresamos al corte de 44: ¡ya era un clasificador lineal! Una "
-                  "recta parte el plano en dos. Pero sólo mira la deuda. Pregunte: ¿qué "
-                  "ganaríamos si la recta pudiera inclinarse? (Usar también el ingreso: a más "
-                  "ingreso, se tolera más deuda.)")
+        self.beat("recta")
         head = self.start("Trazar una frontera", "Del corte a una recta inclinada", PURPLE)
         plane, pts, legend = self._lplane()
         regions = plane.stump_regions(STUMP_T)
@@ -49,9 +47,7 @@ class LinearSection:
                      ).arrange(DOWN, aligned_edge=LEFT, buff=0.12).move_to([3.2, 1.6, 0])
         self.play(FadeIn(txt))
 
-        self.beat("38–39 min. La recta gira hasta la que encuentra la regresión logística "
-                  "(veremos cómo la encuentra). Ecuación general: b + w₁·ingreso + w₂·deuda = 0. "
-                  "Los pesos dicen hacia dónde apunta la recta. No se detenga en los números.")
+        self.beat("giro")
         ang = ValueTracker(0.0)
         b_s, w1_s, w2_s = -STUMP_T, 0.0, 1.0
         # interpolación lineal de coeficientes normalizados por w2
@@ -77,13 +73,9 @@ class LinearSection:
         note.next_to(eq0, DOWN, aligned_edge=LEFT, buff=0.35)
         self.play(FadeIn(note))
 
-        self.beat("39–41 min. Idea clave: no todos los clientes del mismo lado están igual de "
-                  "seguros. Trace la distancia de cada cliente a la recta: lado naranja = z "
-                  "positivo, lado azul = z negativo. El puntaje es proporcional a esa "
-                  "distancia: d = z / ||w||, en las unidades del plano. "
-                  "Pregunte: ¿quién es el «no paga» más seguro? ¿Y el más dudoso?")
+        self.beat("puntaje")
         self.play(FadeOut(VGroup(eq0, note)), eq.animate.move_to([3.3, 2.0, 0]))
-        head = self.swap_heading(head, "Trazar una frontera", "El puntaje indica el lado de la frontera",
+        head = self.swap_heading(head, "Trazar una frontera", "El puntaje indica el lado",
                                  PURPLE)
         unit_n = np.array([w1, w2]) / np.hypot(w1, w2)
         segs = VGroup()
@@ -104,7 +96,7 @@ class LinearSection:
         zax.move_to([3.3, -1.55, 0])
         znums = VGroup(*[safe_text(f"{v}", size=16, color=MUTED).next_to(zax.n2p(v), DOWN, 0.12)
                          for v in range(int(Z_RANGE[0]), int(Z_RANGE[1]) + 1, 2)])
-        zlab = safe_text("puntaje z", size=20, color=PURPLE).next_to(zax.get_right(), UP,
+        zlab = safe_text("puntaje $z$", size=20, color=PURPLE).next_to(zax.get_right(), UP,
                                                                    buff=0.12)
         zero = DashedLine(zax.n2p(0) + DOWN * 0.15, zax.n2p(0) + UP * 1.0, color=YELLOW,
                           stroke_width=3)
@@ -132,11 +124,7 @@ class LinearSection:
         relation.move_to([3.3, 0.5, 0])
         self.play(Write(relation))
 
-        self.beat("41–43 min. ¿Cómo convertimos un puntaje en una probabilidad entre 0 y 1? "
-                  "Con la curva sigmoide: aplasta los extremos y deja el 0 en 0.5. Los "
-                  "clientes suben de la recta a la curva. Lea el cliente 6: z = 1.15 → p ≈ 0.76 "
-                  "de NO pagar: una estimación del modelo, no una certeza ni una "
-                  "probabilidad calibrada demostrada con estos diez casos.")
+        self.beat("sigmoide")
         self.play(FadeOut(VGroup(segs, eq, relation)))
         head = self.swap_heading(head, "Trazar una frontera", "Del puntaje a la probabilidad",
                                  PURPLE)
@@ -151,7 +139,7 @@ class LinearSection:
             sax.c2p(Z_RANGE[0], v), LEFT, buff=0.1) for v in (0, 0.5, 1)])
         half = DashedLine(sax.c2p(Z_RANGE[0], 0.5), sax.c2p(Z_RANGE[1], 0.5), color=YELLOW,
                           stroke_width=2, dash_length=0.08)
-        plab = safe_text("p(no paga)", size=18, color=PURPLE).next_to(sax.c2p(Z_RANGE[0], 1),
+        plab = safe_text("$p$(no paga)", size=18, color=PURPLE).next_to(sax.c2p(Z_RANGE[0], 1),
                                                                          UP, buff=0.08)
         self.play(FadeOut(tags), Create(sax.y_axis), FadeIn(ylabs), FadeIn(plab))
         self.play(Create(curve), run_time=1.4)
@@ -160,21 +148,19 @@ class LinearSection:
         self.play(Create(half))
         sform = tex(r"p = \sigma(z) = \frac{1}{1 + e^{-z}}", size=34, color=PURPLE)
         sform.move_to([3.3, 2.15, 0])
-        r6 = safe_text(f"cliente 6: z = {zs[5]:.2f} → p = {sig(zs[5]):.2f}", size=20,
+        r6 = safe_text(f"cliente 6: $z$ = {zs[5]:.2f} → $p$ = {sig(zs[5]):.2f}", size=20,
                        color=INK).move_to([4.3, 1.35, 0])
         self.play(Write(sform))
         self.play(Indicate(tokens[5], color=YELLOW, scale_factor=1.8), FadeIn(r6))
-        th = safe_text("p = 0.5  ⇔  z = 0  ⇔  sobre la recta", size=20, color=YELLOW)
+        th = safe_text("$p = 0.5$  ⇔  $z = 0$  ⇔  sobre la recta", size=20, color=YELLOW)
         th.next_to(zax, DOWN, buff=0.45)
         self.play(FadeIn(th), FadeOut(znums))
         self.lin = (plane, pts, legend, line_d, reg_d)
+        head = self.score_space(head, plane, pts, legend, b, w1, w2)
         self.bands(head, b, w1, w2)
 
     def bands(self, head, b, w1, w2) -> None:
-        self.beat("43–44 min. De vuelta al plano: las rectas paralelas son curvas de nivel de "
-                  "la probabilidad (0.1, 0.5, 0.9). Lejos de la frontera, el modelo está "
-                  "seguro; cerca, duda. Ésta es la gran diferencia con el corte duro: el "
-                  "modelo dice CUÁNTO cree lo que dice.")
+        self.beat("bandas")
         self.clear()
         head = self.heading("Trazar una frontera", "Bandas de probabilidad", PURPLE)
         plane, pts, legend = self._lplane()
@@ -210,11 +196,7 @@ class LinearSection:
         self.training(b, w1, w2)
 
     def training(self, b, w1, w2) -> None:
-        self.beat("44–47 min. ¿Cómo elige la recta? Cada cliente cobra una MULTA según la "
-                  "probabilidad que el modelo le dio a lo que realmente pasó: −log p. Si el "
-                  "modelo estaba seguro y acertó, multa casi 0; si estaba seguro y falló, multa "
-                  "enorme. Partimos de una recta mala; observe cómo se acomoda y cómo baja la "
-                  "multa total. Señale que el 6 y el 10 nunca llegan a cero.")
+        self.beat("entrenar")
         self.clear()
         head = self.heading("Trazar una frontera", "Entrenar: reducir la sorpresa", PURPLE)
         self.add(head)
@@ -252,7 +234,7 @@ class LinearSection:
                           safe_text(f"{L:.3f}", size=40, color=RED, weight=BOLD)
                           ).arrange(RIGHT, buff=0.3).move_to([3.4, 2.0, 0])
 
-        cap = safe_text("multa de cada cliente:  −log p(lo que pasó)", size=20, color=MUTED)
+        cap = safe_text("multa de cada cliente:  $-\\log p$(lo que pasó)", size=20, color=MUTED)
         cap.move_to([3.4, 1.35, 0])
         bg = bars(pen)
         tt = total(L)
@@ -269,16 +251,169 @@ class LinearSection:
         hard.move_to([3.4, 0.8, 0])
         self.play(FadeIn(hard), Indicate(pts[5], color=YELLOW, scale_factor=1.6),
                   Indicate(pts[9], color=YELLOW, scale_factor=1.6))
+        self.loss_landscape(path)
         if self.video_mode:
             self.video_summary(w1, w2)
         else:
             self.formal(b, w1, w2)
 
+    # ------------------------------------------------------------------
+    def score_space(self, head, plane, pts, legend, b, w1, w2):
+        """El puntaje como altura: un plano inclinado que la sigmoide dobla."""
+        KZ, H = 0.16, 2.0
+        sp = ClientSpace(plane)
+        az, el = ValueTracker(TOP[0]), ValueTracker(TOP[1])
+        lift, morph, drop = ValueTracker(0.0), ValueTracker(0.0), ValueTracker(0.0)
+        show_levels = ValueTracker(0.0)
+        ends0 = plane.clip_line(b, w1, w2)
+        zc = log(9.0)                         # p = 0.9 ⇔ z = log 9 ≈ 2.20
+
+        def hz(z):
+            m = morph.get_value()
+            return lift.get_value() * ((1 - m) * KZ * z + m * H * (sig(z) - 0.5))
+
+        def hf(x, y):
+            return hz(b + w1 * x + w2 * y)
+
+        def color_fn(x, y, hc):
+            return ORANGE if b + w1 * x + w2 * y > 0 else BLUE
+
+        def scene():
+            A, E = az.get_value(), el.get_value()
+            g = VGroup(sp.floor(A, E, opacity=0.8), sp.floor_labels(A, E))
+            if lift.get_value() > 1e-3:
+                g.add(sp.surface(hf, A, E, color_fn=color_fn, n=18, opacity=0.62,
+                                 hmax=1.4, stroke=0.4))
+            g.add(sp.floor_line(*ends0, A, E, color=YELLOW, width=5))
+            if show_levels.get_value() > 1e-3:
+                for zz, col in [(-zc, BLUE), (zc, ORANGE)]:
+                    e = plane.clip_line(b - zz, w1, w2)
+                    hh = (1 - drop.get_value()) * hz(zz)
+                    ln = Line(sp.pt(*e[0], hh, A, E), sp.pt(*e[1], hh, A, E), color=col,
+                              stroke_width=4)
+                    g.add(DashedVMobject(ln, num_dashes=28).set_opacity(show_levels.get_value()))
+            for row in TRAIN:
+                z = b + w1 * row[1] + w2 * row[2]
+                if lift.get_value() > 1e-3:
+                    g.add(sp.vline(row[1], row[2], 0, hz(z), A, E,
+                                   color=ORANGE if z > 0 else BLUE, width=2.6))
+                    g.add(Dot(sp.pt(row[1], row[2], hz(z), A, E), radius=0.055, color=INK))
+            g.add(sp.clients(TRAIN, A, E, r=0.11))
+            return g
+
+        self.beat("puntaje-3d")
+        keep = {head, plane, pts, legend, self.branding}
+        rest = [m for m in self.mobjects if m not in keep]
+        head = self.swap_heading(head, "Trazar una frontera", "El puntaje como altura", PURPLE)
+        world = always_redraw(scene)
+        two_d = VGroup(plane, legend, *[p[1] for p in pts])
+        self.play(*[FadeOut(m) for m in rest], FadeOut(two_d), FadeIn(world), run_time=0.7)
+        self.remove(*rest, *[p[0] for p in pts])
+        self.play(az.animate.set_value(-0.6), el.animate.set_value(0.55), run_time=2.2)
+        self.play(lift.animate.set_value(1.0), run_time=2.2)
+        txt = VGroup(
+            tex(r"z = b + w_1\,x_1 + w_2\,x_2", size=40, color=PURPLE),
+            safe_text("es un plano inclinado sobre el piso", size=24, color=INK),
+            safe_text("la frontera: donde el plano cruza el piso", size=24, color=YELLOW,
+                      weight=BOLD),
+            safe_text("cada tallo mide el puntaje de un cliente", size=22, color=MUTED),
+            safe_text("arriba: $z > 0$ (no paga) · abajo: $z < 0$ (paga)", size=22, color=MUTED),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.24).move_to([3.75, 0.25, 0])
+        self.play(LaggedStart(*[FadeIn(t, shift=LEFT * 0.1) for t in txt], lag_ratio=0.25))
+
+        self.beat("sigmoide-3d")
+        head = self.swap_heading(head, "Trazar una frontera", "La sigmoide dobla el plano", PURPLE)
+        txt2 = VGroup(
+            tex(r"p = \sigma(z)", size=44, color=GREEN),
+            safe_text("aplana los extremos: altura entre 0 y 1", size=24, color=INK),
+            safe_text("cruza $p = 0.5$ justo sobre la frontera", size=24, color=YELLOW,
+                      weight=BOLD),
+            safe_text("piso = nivel 0.5", size=22, color=MUTED),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.24).move_to(txt, aligned_edge=UL)
+        self.play(FadeOut(txt), FadeIn(txt2[0]))
+        self.play(morph.animate.set_value(1.0), run_time=2.6)
+        self.play(LaggedStart(*[FadeIn(t) for t in txt2[1:]], lag_ratio=0.3))
+        self.wait(0.4)
+        lev = VGroup(
+            safe_text("curvas de nivel: $p = 0.1$ y $p = 0.9$", size=22, color=INK),
+            safe_text("al proyectarlas: rectas paralelas", size=22, color=GREEN, weight=BOLD),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.14).next_to(txt2, DOWN, aligned_edge=LEFT,
+                                                              buff=0.4)
+        self.play(show_levels.animate.set_value(1.0), FadeIn(lev[0]), run_time=0.8)
+        self.play(drop.animate.set_value(1.0), FadeIn(lev[1]), run_time=1.6)
+        self.play(az.animate.set_value(TOP[0]), el.animate.set_value(TOP[1]),
+                  lift.animate.set_value(0.0), run_time=2.2)
+        world.clear_updaters()
+        return head
+
+    # ------------------------------------------------------------------
+    def loss_landscape(self, path) -> None:
+        """El mismo descenso, visto como un camino que baja por el cuenco de la log-loss."""
+        self.beat("paisaje")
+        self.clear()
+        head = self.heading("Trazar una frontera", "Entrenar es bajar por un paisaje", PURPLE)
+        self.add(head)
+        plane = ClientPlane(height=3.9, center=(-4.05, -0.55, 0))
+        pts = plane.clients(r=0.11)
+        W = [np.asarray(p[1:], float) for p in path]
+        AZ, EL = 0.55, 0.70
+        land = Landscape3D(loss_w, W[-1], LOSS_LEVELS, PURPLE, origin=(3.35, -1.05, 0),
+                           scale=1.0, wx=4.3, wy=3.0, zh=1.9)
+        s = ValueTracker(0.0)
+
+        def w_at(t):
+            k = min(int(t), len(W) - 2)
+            return W[k] + (t - k) * (W[k + 1] - W[k])
+
+        def coefs(t):
+            from sections.data import raw_coefs
+            return raw_coefs(np.array([BETA[0], *w_at(t)]))
+
+        reg = always_redraw(lambda: plane.half_planes(*coefs(s.get_value()), opacity=0.12))
+        line = always_redraw(lambda: plane.boundary(*coefs(s.get_value())))
+        lift = ValueTracker(0.0)
+        bowl = always_redraw(lambda: land.draw(AZ, EL, lift=lift.get_value(), fine=False))
+        self.play(FadeIn(plane), FadeIn(reg), FadeIn(line), FadeIn(pts), FadeIn(bowl))
+        self.play(lift.animate.set_value(1.0), run_time=1.4)
+        bowl.clear_updaters()
+        self.remove(bowl)
+        bowl = land.draw(AZ, EL, lift=1.0, fine=True)
+        self.add(bowl)
+        cap = safe_text("cada punto del cuenco es una recta; su altura, la log-loss",
+                        size=20, color=MUTED, max_width=6.6).move_to([3.2, 2.15, 0])
+        note = safe_text("(intercepto fijo en su valor óptimo, para poder dibujarlo)",
+                         size=16, color=MUTED, max_width=6.6).next_to(cap, DOWN, buff=0.08)
+        self.play(FadeIn(cap), FadeIn(note))
+
+        def trail():
+            t = s.get_value()
+            k = int(np.floor(t))
+            ptsw = W[:k + 1] + ([w_at(t)] if t > k + 1e-6 else [])
+            if len(ptsw) < 2:
+                return VMobject()
+            return land.path(ptsw, AZ, EL, color=YELLOW, width=4, dense=10)
+
+        walk = always_redraw(trail)
+        ball = always_redraw(lambda: Dot(land.point(*w_at(s.get_value()), AZ, EL), radius=0.09,
+                                         color=YELLOW).set_z_index(40))
+        val = always_redraw(lambda: VGroup(
+            safe_text("log-loss", size=20, color=MUTED),
+            safe_text(f"{loss_w(w_at(s.get_value())):.3f}", size=34, color=RED, weight=BOLD),
+        ).arrange(RIGHT, buff=0.25).move_to([-4.05, 2.15, 0]))
+        self.play(FadeIn(ball), FadeIn(val))
+        self.add(walk)
+        self.play(s.animate.set_value(len(W) - 1), run_time=5.0, rate_func=linear)
+        for m in (reg, line, walk, ball, val):
+            m.clear_updaters()
+        star = land.star(AZ, EL)
+        self.play(FadeIn(star, scale=0.5), val[1].animate.set_color(GREEN))
+        moral = safe_text("descenso de gradiente: cada paso baja por la pendiente",
+                          size=21, color=YELLOW, max_width=6.4).move_to([3.3, 1.45, 0])
+        self.play(FadeIn(moral))
+
     def video_summary(self, w1, w2) -> None:
-        self.beat("La logística acierta 8/10 en entrenamiento, el corte 9/10. "
-                  "Minimizar log-loss no equivale a minimizar errores con umbral 0.5. "
-                  "Ningún resultado de entrenamiento demuestra generalización.")
-        self.start("Qué aprende la logística", "Probabilidades y aciertos son objetivos distintos", PURPLE)
+        self.beat("objetivos-distintos")
+        self.start("Qué aprende la logística", "Probabilidad y aciertos: dos objetivos", PURPLE)
         comparison = table([
             ["En entrenamiento", "Aciertos", "Objetivo del ajuste"],
             ["Corte en 44", "9 / 10", "Reducir errores"],
@@ -289,11 +424,8 @@ class LinearSection:
         note = safe_text("Mejor ajuste probabilístico ≠ menos errores a un umbral fijo",
                          size=28, color=YELLOW, max_width=12).move_to([0, -1.7, 0])
         self.play(FadeIn(note))
-        self.beat("Interpretar asociaciones manteniendo fijo el otro atributo: "
-                  "más deuda aumenta el puntaje; más ingreso lo reduce. No es causalidad. "
-                  "Escalar ayuda al optimizador y condiciona la regularización; "
-                  "el ajuste de esta clase estandariza los atributos de entrenamiento.")
-        self.start("Leer los pesos", "Cambiar un atributo y mantener fijo el otro", PURPLE)
+        self.beat("pesos")
+        self.start("Leer los pesos", "Un atributo a la vez", PURPLE)
         items = VGroup(
             safe_text(f"Deuda: peso {w2:+.3f}  →  sube el puntaje de impago", size=30,
                       color=ORANGE, max_width=12),
@@ -306,10 +438,7 @@ class LinearSection:
             self.play(FadeIn(item, shift=UP * 0.12), run_time=0.55)
 
     def formal(self, b, w1, w2) -> None:
-        self.beat("47–49 min. Ahora sí, la formalización de TODO lo que vieron: puntaje lineal, "
-                  "sigmoide, regla de decisión (frontera = recta) y la función de pérdida "
-                  "(la multa promedio, llamada log-loss o entropía cruzada). Se minimiza con "
-                  "descenso de gradiente: la recta que se movía.")
+        self.beat("aula-formal")
         self.start("Trazar una frontera", "Regresión logística, en símbolos", PURPLE)
         rows = VGroup(
             VGroup(safe_text("puntaje", size=22, color=MUTED),
@@ -338,10 +467,7 @@ class LinearSection:
         for r in rows:
             self.play(FadeIn(r[0]), Write(r[1]), run_time=0.8)
 
-        self.beat("49–50 min. Leer los pesos: w₂ = +0.19 → cada punto extra de deuda sube el "
-                  "puntaje (las «momios» de impago se multiplican por e^0.19 ≈ 1.21). "
-                  "w₁ = −0.07 → baja el puntaje. Mantener fijo el otro atributo. "
-                  "Momios = p/(1-p); son asociaciones, no efectos causales.")
+        self.beat("aula-momios")
         weights = VGroup(
             tex(rf"w_2 = {w2:+.2f}", size=34, color=ORANGE),
             safe_text(f"ingreso fijo: +1 punto deuda ⇒ momios × {exp(w2):.2f}", size=19),
@@ -354,11 +480,7 @@ class LinearSection:
         self.limits()
 
     def limits(self) -> None:
-        self.beat("50–52 min. Límite: una recta no puede separar todo. Si los morosos están en "
-                  "dos esquinas opuestas (patrón tipo «XOR»), ninguna recta sirve; k-NN sí se "
-                  "adapta. A cambio, la recta es rápida, estable y explicable. Pregunte: ¿qué "
-                  "harían para que un modelo lineal dibuje curvas? (Crear nuevos atributos: "
-                  "lo verán más adelante.)")
+        self.beat("aula-limites")
         self.start("Trazar una frontera", "Lo que una recta no puede hacer", PURPLE)
         rng = np.random.default_rng(7)
         left = VGroup()

@@ -25,7 +25,7 @@ THETA_FISHER = FISHER_ANGLE + 180.0    # 80.1°
 
 class FisherSection:
     def fisher(self) -> None:
-        self.beat("24")
+        self.beat("41")
         head = self.start("Discriminante de Fisher", "Buscar la mejor sombra", TEAL)
         plane = Plane((0, 7), (0, 7), height=4.6, center=(-3.6, -0.5, 0), tick_step=1)
         pts = [(x, y, -1) for x, y in FISHER_A] + [(x, y, 1) for x, y in FISHER_B]
@@ -102,7 +102,7 @@ class FisherSection:
         self.play(Create(jax), FadeIn(jlabs), Create(jcurve), FadeIn(jdot), FadeIn(jval),
                   FadeIn(means))
 
-        self.beat("25")
+        self.beat("42")
         self.play(th.animate.set_value(10), run_time=1.6)
         self.play(th.animate.set_value(150), run_time=2.4)
         fis = safe_text("dirección de Fisher", size=20, color=TEAL, weight=BOLD).move_to(means)
@@ -111,7 +111,7 @@ class FisherSection:
             m.clear_updaters()
         self.play(Indicate(jval, color=YELLOW))
 
-        self.beat("26")
+        self.beat("43")
         self.play(FadeOut(VGroup(nl, nl_t, sl, jax, jlabs, jcurve, jdot, jval, means)))
         form = VGroup(
             tex(r"J(\mathbf{w}) = \frac{\mathbf{w}^\top S_B\,\mathbf{w}}{\mathbf{w}^\top S_W\,"
@@ -126,9 +126,9 @@ class FisherSection:
             safe_text("fórmula cerrada: un sistema lineal", size=22, color=YELLOW, weight=BOLD),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.5, 0.0, 0])
         self.play(Write(form[0]))
-        self.beat("27")
+        self.beat("44")
         self.play(Write(form[1]))
-        self.beat("28")
+        self.beat("45")
         self.play(FadeOut(form[0]), FadeOut(form[1]))
         self.play(Write(form[2]), Write(form[3]), FadeIn(form[4]))
         # frontera perpendicular a w en el punto medio de las medias proyectadas

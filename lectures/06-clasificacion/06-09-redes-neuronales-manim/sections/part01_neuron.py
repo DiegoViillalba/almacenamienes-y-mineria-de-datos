@@ -31,59 +31,16 @@ def small_graph(fn, title: str, color, *, y_range=(-1.2, 1.2), center=ORIGIN) ->
 
 
 class NeuronSection:
-    def opening(self) -> None:
-        self.beat("0–1 min. Portada. Pregunte: ¿quién ha usado hoy algo que funcione con una red "
-                  "neuronal? (filtro de fotos, traductor, desbloqueo facial). Hoy abrimos la caja: "
-                  "veremos que una red es, geométricamente, una forma muy inteligente de cortar "
-                  "el espacio con rectas.")
-        eyebrow = safe_text("CLASIFICACIÓN · REDES NEURONALES", size=22, color=TEAL, weight=BOLD)
-        title = safe_text("Cortar el plano con muchas rectas", size=56, weight=BOLD,
-                          max_width=12.6)
-        subtitle = safe_text("Neuronas, ReLU, hiperplanos, retropropagación y el camino a las CNN",
-                             size=28, color=MUTED, max_width=12.0)
-        course = safe_text("Almacenes y Minería de Datos", size=25, color=BLUE, weight=BOLD)
-        author = safe_text("Diego Villalba · Facultad de Ciencias · UNAM", size=20, color=MUTED)
-        logo = self.logo_lockup(width=3.65, height=1.0)
-        cover = Group(eyebrow, title, subtitle, course, author, logo).arrange(DOWN, buff=0.26)
-        self.play(FadeIn(cover, shift=UP * 0.16), run_time=0.8)
-
-        self.beat("1–2 min. Ruta. El hilo conductor es UN mapa: el pueblo de Baarle, donde la "
-                  "frontera entre Bélgica y Países Bajos está partida en pedazos. Ningún "
-                  "clasificador lineal puede con él; veremos por qué una red sí.")
-        self.clear()
-        self.add_branding()
-        self.start("Ruta de la clase", "De una neurona a una red profunda", YELLOW)
-        route = VGroup(*[pill(t, c, size=23, width=6.0) for t, c in [
-            ("1 · ¿Qué es una neurona?", TEAL),
-            ("2 · Baarle: una frontera imposible", BLUE),
-            ("3 · ReLU: doblar el plano", PURPLE),
-            ("4 · Una red parte el mapa en polígonos", YELLOW),
-            ("5 · ¿Cómo aprende? Retropropagación", RED),
-            ("6 · De redes densas a CNN", PINK),
-            ("7 · Cierre", GREEN)]]).arrange(DOWN, buff=0.17)
-        route.move_to([-3.3, -0.45, 0])
-        promise = VGroup(
-            safe_text("Al terminar sabrás", size=26, color=MUTED),
-            safe_text("· calcular la salida de una neurona", size=23),
-            safe_text("· por qué sin no linealidad no hay red", size=23),
-            safe_text("· leer una red ReLU como hiperplanos", size=23),
-            safe_text("· la idea de la retropropagación", size=23),
-            safe_text("· qué cambia en una CNN", size=23),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.24).move_to([3.4, -0.4, 0])
-        self.play(LaggedStart(*[FadeIn(r, shift=RIGHT * 0.15) for r in route], lag_ratio=0.1))
-        self.play(LaggedStart(*[FadeIn(p, shift=LEFT * 0.1) for p in promise], lag_ratio=0.12))
-
+    def neuron_act(self) -> None:
         self.biological()
         self.artificial()
         self.activations()
+        self.activation_slopes()
         self.hyperplane()
 
     # ------------------------------------------------------------------
     def biological(self) -> None:
-        self.beat("2–4 min. Una neurona biológica, en caricatura: las dendritas reciben señales "
-                  "de otras neuronas; unas sinapsis son fuertes y otras débiles (o inhibidoras); "
-                  "el cuerpo celular las acumula y, si superan un umbral, dispara un pulso por el "
-                  "axón. No vamos a hacer biología: sólo nos quedamos con esas tres palabras.")
+        self.beat("neurona_biologica")
         self.start("¿Qué es una neurona?", "Recibe, pondera y decide si dispara", TEAL)
         soma = Circle(radius=0.75, stroke_color=TEAL, stroke_width=4, fill_color=TEAL,
                       fill_opacity=0.18).move_to([-2.2, -0.5, 0])
@@ -124,10 +81,7 @@ class NeuronSection:
 
     # ------------------------------------------------------------------
     def artificial(self) -> None:
-        self.beat("4–6 min. La neurona artificial. Cada entrada se multiplica por su peso (la "
-                  "fuerza de la sinapsis; puede ser negativo), se suma todo más un sesgo b (el "
-                  "umbral, movido al otro lado) y el resultado z pasa por una función de "
-                  "activación f. Pregunte antes de revelar: ¿cuánto vale z?")
+        self.beat("neurona_artificial")
         self.start("La neurona artificial", "Suma ponderada + activación", TEAL)
         xs = VGroup(*[node(f"x_{i + 1}", BLUE) for i in range(3)]).arrange(DOWN, buff=0.75)
         xs.move_to([-5.0, -0.4, 0])
@@ -156,9 +110,7 @@ class NeuronSection:
                       r"\qquad \hat y = f(z)", size=38).move_to([0, -2.75, 0])
         self.play(Write(formula))
 
-        self.beat("6–7 min. Con números: x = (2, 1, 3), w = (0.5, −1, 0.25), b = 0.5. "
-                  "z = 1 − 1 + 0.75 + 0.5 = 1.25. Con ReLU la salida es 1.25; con la sigmoide, "
-                  "0.78. Señale que el peso negativo «inhibe»: la entrada x₂ resta.")
+        self.beat("neurona_calculo")
         vals = VGroup(*[MathTex(f"{v:g}", font_size=34, color=BLUE).move_to(x) for v, x in
                         zip(NEURON_X, xs)])
         wv = VGroup(*[MathTex(f"{v:g}", font_size=32, color=TEAL if v >= 0 else RED).move_to(w)
@@ -180,21 +132,18 @@ class NeuronSection:
 
     # ------------------------------------------------------------------
     def activations(self) -> None:
-        self.beat("7–8 min. Cuatro activaciones. El escalón es el perceptrón original (1958): "
-                  "no tiene derivada útil. La sigmoide y tanh son suaves pero se aplanan en los "
-                  "extremos (gradiente casi cero). ReLU = max(0, z) es la más simple y la que "
-                  "domina hoy: es lineal a trozos. Esa palabra, «a trozos», es la clave de hoy.")
+        self.beat("activaciones")
         self.start("Funciones de activación", "La f que decide «cuánto dispara»", PURPLE)
         graphs = VGroup(
             small_graph(lambda z: 1.0 if z >= 0 else 0.0, "escalón", MUTED, y_range=(-0.3, 1.3)),
-            small_graph(lambda z: 1 / (1 + np.exp(-2 * z)), "sigmoide", BLUE,
+            small_graph(lambda z: 1 / (1 + np.exp(-z)), "sigmoide", BLUE,
                         y_range=(-0.3, 1.3)),
             small_graph(np.tanh, "tanh", TEAL),
             small_graph(lambda z: max(0.0, z), "ReLU", PURPLE, y_range=(-0.5, 3.1)),
         ).arrange(RIGHT, buff=0.55).move_to([0, 0.1, 0])
         self.play(LaggedStart(*[FadeIn(g, shift=UP * 0.1) for g in graphs], lag_ratio=0.2))
         formulas = VGroup(
-            tex(r"\mathbb{1}[z \ge 0]", size=30, color=MUTED),
+            tex(r"\mathbf{1}[z \ge 0]", size=30, color=MUTED),
             tex(r"1/(1+e^{-z})", size=30, color=BLUE),
             tex(r"\tanh z", size=30, color=TEAL),
             tex(r"\max(0, z)", size=30, color=PURPLE),
@@ -204,17 +153,59 @@ class NeuronSection:
         self.play(FadeIn(formulas))
         box = SurroundingRectangle(VGroup(graphs[3], formulas[3]), color=PURPLE, buff=0.18,
                                    corner_radius=0.12)
-        msg = safe_text("ReLU: dos rectas pegadas en z = 0 → lineal a trozos", size=26,
+        msg = safe_text("ReLU: dos rectas pegadas en $z = 0$ → lineal a trozos", size=26,
                         color=PURPLE).move_to([0, -2.85, 0])
         self.play(Create(box), FadeIn(msg, shift=UP * 0.1))
 
     # ------------------------------------------------------------------
+    def activation_slopes(self) -> None:
+        self.beat("activaciones_derivadas")
+        self.start("Funciones de activación", "Sus pendientes deciden si la red aprende", PURPLE)
+        sig = lambda z: 1 / (1 + np.exp(-z))
+        specs = [
+            ("sigmoide", BLUE, sig, lambda z: sig(z) * (1 - sig(z)), (-0.2, 1.1),
+             r"\sigma'(z) = \sigma(z)\,(1-\sigma(z)) \le 0.25"),
+            ("tanh", TEAL, np.tanh, lambda z: 1 - np.tanh(z) ** 2, (-1.1, 1.1),
+             r"\tanh z = 2\sigma(2z) - 1,\quad \tanh' \le 1"),
+            ("ReLU", PURPLE, lambda z: max(0.0, z), lambda z: 1.0 if z > 0 else 0.0, (-0.3, 3.1),
+             r"\mathrm{ReLU}'(z) \in \{0, 1\}"),
+            ("softplus", GREEN, lambda z: np.log1p(np.exp(z)), sig, (-0.3, 3.2),
+             r"\log(1 + e^{z})' = \sigma(z)"),
+        ]
+        cols = Group()
+        for k, (name, col, f, df, yr, form) in enumerate(specs):
+            x = -4.95 + k * 3.3
+            ax = Axes(x_range=[-3, 3, 1], y_range=[*yr, 1], x_length=2.7, y_length=1.55, tips=False,
+                      axis_config={"color": GRID, "stroke_width": 2, "include_ticks": False}
+                      ).move_to([x, 1.0, 0])
+            curve = ax.plot(f, x_range=[-3, 3, 0.01], color=col, stroke_width=5, use_smoothing=False)
+            dax = Axes(x_range=[-3, 3, 1], y_range=[-0.1, 1.1, 1], x_length=2.7, y_length=1.35,
+                       tips=False, axis_config={"color": GRID, "stroke_width": 2,
+                                                "include_ticks": False}).move_to([x, -1.05, 0])
+            dcurve = dax.plot(df, x_range=[-3, 3, 0.01], color=RED, stroke_width=4,
+                              use_smoothing=False, discontinuities=[0] if name == "ReLU" else None)
+            one = DashedLine(dax.c2p(-3, 1), dax.c2p(3, 1), color=GRID, stroke_width=1.5,
+                             dash_length=0.08)
+            name_t = safe_text(name, size=22, color=col, weight=BOLD).next_to(ax, UP, buff=0.12)
+            ftx = tex(form, size=20, color=MUTED, max_width=3.1).next_to(dax, DOWN, buff=0.18)
+            cols.add(Group(ax, curve, name_t, dax, one, dcurve, ftx))
+        lab_f = safe_text("$f(z)$", size=20, color=MUTED).move_to([-6.75, 1.0, 0])
+        lab_d = safe_text("$f'(z)$", size=20, color=RED).move_to([-6.75, -1.05, 0])
+        self.play(FadeIn(lab_f), LaggedStart(*[FadeIn(Group(c[0], c[1], c[2])) for c in cols],
+                                             lag_ratio=0.15))
+        self.play(FadeIn(lab_d), LaggedStart(*[FadeIn(Group(c[3], c[4], c[5])) for c in cols],
+                                             lag_ratio=0.15), run_time=1.6)
+        self.play(LaggedStart(*[FadeIn(c[6]) for c in cols], lag_ratio=0.15))
+        flat = VGroup(*[SurroundingRectangle(cols[k][5], color=YELLOW, buff=0.06, corner_radius=0.08)
+                        for k in (0, 1)])
+        msg = safe_text("Sigmoide y tanh se aplanan en los extremos: pendiente casi 0, el gradiente se apaga",
+                        size=21, color=YELLOW, max_width=12.6).move_to([0, -2.95, 0])
+        self.play(Create(flat), FadeIn(msg, shift=UP * 0.1))
+
+    # ------------------------------------------------------------------
     def hyperplane(self) -> None:
-        self.beat("8–11 min. La lectura geométrica, que usaremos toda la clase. Con dos "
-                  "entradas, z = w₁x₁ + w₂x₂ + b es un plano inclinado; donde z = 0 hay una "
-                  "RECTA. El vector w es perpendicular a ella y apunta hacia donde z crece. Una "
-                  "neurona sólo pregunta: ¿de qué lado de la recta estás y qué tan lejos?")
-        self.start("Una neurona es un hiperplano", "w·x + b = 0 parte el plano en dos", YELLOW)
+        self.beat("hiperplano")
+        self.start("Una neurona es un hiperplano", "$\\mathbf{w}^\\top\\mathbf{x} + b = 0$ parte el plano en dos", YELLOW)
         ax = NumberPlane(x_range=[-4, 4, 1], y_range=[-3, 3, 1], x_length=6.4, y_length=4.8,
                          background_line_style={"stroke_color": GRID, "stroke_width": 1,
                                                 "stroke_opacity": 0.5},
@@ -283,22 +274,20 @@ class NeuronSection:
             VGroup(tex(r"z < 0", size=32, color=BLUE), safe_text("el otro lado", size=22,
                                                                  color=MUTED)).arrange(
                 RIGHT, buff=0.25),
-            safe_text("|z| / ‖w‖ = distancia a la recta", size=22, color=MUTED),
+            safe_text("$|z| / \\|\\mathbf{w}\\|$ = distancia a la recta", size=22, color=MUTED),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.9, 0.3, 0])
         self.play(LaggedStart(*[FadeIn(e, shift=LEFT * 0.1) for e in eqs], lag_ratio=0.15))
 
-        self.beat("11 min. Mueva los parámetros: cambiar w GIRA la recta; cambiar b la DESLIZA "
-                  "sin girarla. Con d entradas lo mismo ocurre en d dimensiones: un hiperplano. "
-                  "Conclusión incómoda: una neurona sola sólo sabe trazar fronteras RECTAS.")
+        self.beat("hiperplano_mover")
         self.play(theta.animate.set_value(np.deg2rad(120)), run_time=2.0)
         self.play(bias.animate.set_value(-1.2), run_time=1.5)
         self.play(theta.animate.set_value(np.deg2rad(70)), bias.animate.set_value(0.3),
                   run_time=1.5)
         verdict = VGroup(
-            safe_text("girar w  ·  deslizar b", size=24, color=TEAL),
-            safe_text("Una neurona = una frontera recta", size=28, color=YELLOW, weight=BOLD),
+            safe_text("girar $\\mathbf{w}$  ·  deslizar $b$", size=24, color=TEAL),
+            safe_text("Una neurona = una frontera recta", size=25, color=YELLOW, weight=BOLD),
         ).arrange(DOWN, buff=0.15)
-        verdict.move_to([3.9, -2.75, 0])
+        verdict.move_to([3.6, -2.75, 0])
         self.play(FadeIn(verdict, shift=UP * 0.1))
         dots.clear_updaters()
         for m in (pos, neg, ln, ar, wl):

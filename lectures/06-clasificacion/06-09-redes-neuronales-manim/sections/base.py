@@ -1,5 +1,14 @@
-"""Clase base: pausas con notas, limpieza, cintillo y encabezados."""
+"""Clase base: pausas con notas, limpieza, cintillo y encabezados.
+
+Las notas de cada estado viven en ``narracion.json`` (título, narración para
+YouTube y pauta para el presentador). ``beat(clave)`` numera los estados en el
+orden en que aparecen: en un render completo la clave número *k* del JSON debe
+ser el estado *k*; ``sincronizar_guion.py`` lo comprueba contra el manifiesto.
+"""
 from __future__ import annotations
+
+import json
+from pathlib import Path
 
 from manim import *
 from manim_slides import Slide
@@ -7,17 +16,29 @@ from manim_slides import Slide
 from sections.theme import BG, BLUE, GRID, INK, LOGO_PATH, MUTED, safe_text
 
 
-class BaseSlide:
-    """Mezcla con utilidades de composición para ``Slide``.
+NARRATION = json.loads((Path(__file__).resolve().parents[1] / "narracion.json").read_text())
+KEYS = list(NARRATION)
 
-    Convención de notas: ``beat(notas)`` se llama *antes* de las animaciones de
-    un estado; Manim Slides asocia esas notas con el estado que empieza.
-    """
+
+class BaseSlide:
+    """Mezcla con utilidades de composición para ``Slide``."""
 
     branding: Group | None = None
     cur_head: VGroup | None = None
+    partial: bool = False
+    _n: int = 0
 
-    def beat(self: Slide, notes: str, *, loop: bool = False) -> None:
+    def beat(self: Slide, key: str, *, loop: bool = False) -> None:
+        """Pausa con notas: se llama *antes* de las animaciones del estado ``key``."""
+        if self.mobjects:
+            self.wait(0.4)      # fotograma estable antes de cada corte
+        entry = NARRATION[key]
+        number = KEYS.index(key) + 1
+        if not self.partial:
+            assert number == self._n + 1, f"Orden: {key} es E{number:02}, se esperaba E{self._n + 1:02}"
+        self._n = number
+        notes = (f"E{number:02} · {entry['title']}\n\nNarración: {entry['narration']}"
+                 f"\n\nPresentador: {entry['presenter']}")
         self.next_slide(notes=notes, loop=loop)
 
     def clear(self: Slide, run_time: float = 0.45) -> None:
@@ -29,25 +50,22 @@ class BaseSlide:
                 sub.clear_updaters()
         self.remove(*removable)
 
-    def logo_lockup(self: Slide, *, width: float, height: float) -> Group:
-        box = RoundedRectangle(corner_radius=0.10, width=width, height=height,
-                               stroke_color=GRID, stroke_width=1.2, stroke_opacity=0.65,
-                               fill_color=BG, fill_opacity=0.35)
+    def logo_lockup(self: Slide, *, width: float, height: float | None = None) -> ImageMobject:
+        """Logo blanco de la Facultad, sin recuadro: se apoya directo sobre el fondo."""
         logo = ImageMobject(str(LOGO_PATH))
-        logo.scale_to_fit_width(width - 0.26)
-        if logo.height > height - 0.18:
-            logo.scale_to_fit_height(height - 0.18)
-        logo.move_to(box)
-        return Group(box, logo)
+        logo.scale_to_fit_width(width)
+        if height is not None and logo.height > height:
+            logo.scale_to_fit_height(height)
+        return logo
 
     def add_branding(self: Slide) -> None:
         bar = Rectangle(width=config.frame_width, height=0.40, stroke_width=0,
-                        fill_color="#050D18", fill_opacity=0.98).to_edge(DOWN, buff=0)
+                        fill_color=BG, fill_opacity=0.98).to_edge(DOWN, buff=0)
         rule = Line(LEFT * config.frame_width / 2, RIGHT * config.frame_width / 2,
                     color=GRID, stroke_width=1.5).move_to([0, -3.59, 0])
         signature = safe_text("Diego Villalba  ·  Almacenes y Minería de Datos",
                               size=13, color=MUTED).move_to([-4.75, -3.80, 0])
-        logo = self.logo_lockup(width=1.42, height=0.34).move_to([6.12, -3.80, 0])
+        logo = self.logo_lockup(width=1.25, height=0.30).move_to([6.20, -3.80, 0])
         self.branding = Group(bar, rule, signature, logo).set_z_index(100)
         self.add(self.branding)
 

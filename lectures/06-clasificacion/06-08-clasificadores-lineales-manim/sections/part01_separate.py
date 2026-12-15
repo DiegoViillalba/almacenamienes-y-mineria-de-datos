@@ -29,47 +29,9 @@ class SeparateSection:
 
     def opening(self) -> None:
         self.beat("01")
-        L = -6.25  # margen izquierdo de la portada
-        logo = self.logo_lockup(width=3.3).move_to([L + 1.65, 3.05, 0])
-        top_rule = Line([L, 2.45, 0], [L + 1.1, 2.45, 0], color=RED, stroke_width=5)
-        eyebrow = safe_text("CLASIFICADORES LINEALES", size=22, color=TEAL, weight=BOLD)
-        title = VGroup(
-            safe_text("Dos rectas aciertan.", size=58, weight=BOLD),
-            safe_text("¿Cuál elegir?", size=58, weight=BOLD, color=RED),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.16)
-        subtitle = safe_text("Una frontera parecida; distintos criterios para aprenderla",
-                             size=24, color=MUTED, max_width=7.4)
-        block = VGroup(eyebrow, title, subtitle).arrange(DOWN, aligned_edge=LEFT, buff=0.34)
-        block.move_to([0, 0.15, 0]).align_to(Line([L, 0, 0], [L, 1, 0]), LEFT)
-        author = VGroup(
-            safe_text("Almacenes y Minería de Datos", size=24, color=INK, weight=BOLD),
-            safe_text("Diego Villalba  ·  Facultad de Ciencias  ·  UNAM", size=20, color=MUTED),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
-        author.align_to(block, LEFT).to_edge(DOWN, buff=0.55)
-        # Motivo: dos nubes y una frontera, tenue, a la derecha.
-        art = VGroup()
-        sx, sy, cx, cy = 0.50, 0.55, 4.35, -0.15
-        mp = lambda x, y: [cx + (x - 5) * sx, cy + (y - 4) * sy, 0]
-        for x, y, c in TWO:
-            if c < 0:
-                art.add(Dot(mp(x, y), radius=0.11, color=BLUE, fill_opacity=0.85))
-            else:
-                art.add(Square(0.2, color=ORANGE, fill_opacity=0.85, stroke_width=0).move_to(mp(x, y)))
-        art.add(Line(mp(2.2, 7.4), mp(8.2, 0.6), color=INK, stroke_width=4))
-        art.add(Arrow(mp(5.2, 4.3), mp(6.4, 5.5), buff=0, color=RED, stroke_width=6,
-                      max_tip_length_to_length_ratio=0.35))
-        cover = Group(top_rule, eyebrow, title, subtitle, author, logo, art)
-        self.play(FadeIn(cover, shift=UP * 0.16), run_time=0.8)
+        self.series_cover(1)
         self.beat("02")
-        self.clear()
-        self.add_branding()
-        self.start("La pregunta del video", "La forma no determina cómo se aprende", YELLOW)
-        route = VGroup(*[pill(t, c, size=28, width=10.5) for t,c in [
-            ("1 · Geometría: ¿qué decide una recta?", PURPLE),
-            ("2 · Aprender: cuadrados, sombras y probabilidades", GREEN),
-            ("3 · Ampliar: más variables, clases y kernels", PINK),
-        ]]).arrange(DOWN, buff=0.45).move_to([0,-0.3,0])
-        self.play(LaggedStart(*[FadeIn(r) for r in route], lag_ratio=0.2))
+        self.objectives(1)
         self.many_lines()
         self.geometry()
         self.perceptron()

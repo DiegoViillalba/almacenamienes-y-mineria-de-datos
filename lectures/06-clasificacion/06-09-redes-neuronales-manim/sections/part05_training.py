@@ -33,11 +33,7 @@ class TrainingSection:
 
     # ------------------------------------------------------------------
     def train_movie(self) -> None:
-        self.beat("38–40 min. ¿De dónde salieron los 337 números? Se empieza con pesos al azar "
-                  "y se mide qué tan mal clasifica la red con la entropía cruzada (la misma "
-                  "pérdida de la regresión logística). Avance época por época: primero aprende "
-                  "el sur (lo fácil, casi lineal), luego los enclaves grandes, al final el "
-                  "contraenclave. La pérdida cae de 0.67 a 0.008.")
+        self.beat("entrena_e0")
         self.start("Entrenamiento", "Pesos al azar → frontera de Baarle", RED)
         mv = MapView(6.6, (-3.15, -0.6, 0))
         loss = tex(r"L = -\frac{1}{n}\sum_i \big[y_i \log \hat y_i + (1-y_i)\log(1-\hat y_i)"
@@ -71,8 +67,7 @@ class TrainingSection:
                 self.play(FadeIn(group), FadeIn(new_label), Create(new_curve), FadeIn(new_dot))
                 curve, dot = new_curve, new_dot
             else:
-                self.next_slide(notes=f"Época {epoch}: exactitud {accuracy(params):.1%}. "
-                                      "Pida que digan qué pedazo del mapa apareció ahora.")
+                self.beat(f"entrena_e{epoch}")
                 self.play(FadeOut(img), FadeIn(group), FadeTransform(label, new_label),
                           Transform(curve, new_curve), Transform(dot, new_dot), run_time=1.2)
             img, label = group, new_label
@@ -80,10 +75,7 @@ class TrainingSection:
 
     # ------------------------------------------------------------------
     def gradient_descent(self) -> None:
-        self.beat("40–42 min. La regla para mover los pesos es el descenso por gradiente: mira "
-                  "la pendiente de la pérdida respecto a cada peso y da un paso cuesta abajo, "
-                  "de tamaño η (tasa de aprendizaje). Con 337 pesos es lo mismo pero en 337 "
-                  "dimensiones. Pregunte: ¿qué pasa si η es enorme? (rebota).")
+        self.beat("descenso")
         self.start("Descenso por gradiente", "Bajar la pérdida un paso a la vez", RED)
         ax = Axes(x_range=[-3, 3, 1], y_range=[0, 4.5, 1], x_length=7.2, y_length=4.2,
                   tips=False, axis_config={"color": GRID, "stroke_width": 2,
@@ -101,9 +93,9 @@ class TrainingSection:
         self.play(Create(ax), Create(curve), FadeIn(wl), FadeIn(Ll))
         rule = VGroup(
             tex(r"w \leftarrow w - \eta\,\frac{\partial L}{\partial w}", size=44, color=YELLOW),
-            safe_text("pendiente > 0 → mover a la izquierda", size=22, color=MUTED),
-            safe_text("pendiente < 0 → mover a la derecha", size=22, color=MUTED),
-            safe_text("η = tamaño del paso", size=22, color=MUTED),
+            safe_text("pendiente $> 0$ → mover a la izquierda", size=22, color=MUTED),
+            safe_text("pendiente $< 0$ → mover a la derecha", size=22, color=MUTED),
+            safe_text("$\\eta$ = tamaño del paso", size=22, color=MUTED),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.8, 0.3, 0])
         self.play(FadeIn(rule[0]))
         w = -2.3
@@ -127,10 +119,7 @@ class TrainingSection:
     # ------------------------------------------------------------------
     def backprop(self) -> None:
         bp = BACKPROP
-        self.beat("42–44 min. ¿Cómo se calcula ∂L/∂w para un peso enterrado en la red? "
-                  "Retropropagación = regla de la cadena aplicada de atrás hacia adelante. Red "
-                  "mínima: x = 2, una neurona ReLU y una salida sigmoide; la etiqueta es y = 1. "
-                  "Primero HACIA ADELANTE: z = 0.5, a = 0.5, s = −0.25, ŷ = 0.44, L = 0.83.")
+        self.beat("bp_adelante")
         self.start("Retropropagación", "Hacia adelante: calcular la pérdida", TEAL)
         xs = [-5.9, -3.55, -1.2, 1.15, 3.5, 5.85]
         y0 = 0.35
@@ -170,11 +159,7 @@ class TrainingSection:
         tag_f = safe_text("hacia adelante →", size=22, color=INK).next_to(fwd, DOWN, buff=0.3)
         self.play(FadeIn(tag_f))
 
-        self.beat("44–46 min. HACIA ATRÁS. Empiece por el final: ∂L/∂s = ŷ − y = −0.56 (la "
-                  "sigmoide con entropía cruzada da esa resta tan limpia). Cada caja multiplica "
-                  "por su derivada local: ×v en la suma, ×1 en la ReLU (porque z > 0; sería ×0 "
-                  "si estuviera apagada), ×x para llegar a w. El signo negativo dice: subir w "
-                  "BAJA la pérdida.")
+        self.beat("bp_atras")
         head = self.swap_heading(self.cur_head, "Retropropagación", "Hacia atrás: la regla de la "
                                  "cadena", RED)
         grads = [
@@ -203,10 +188,7 @@ class TrainingSection:
         self.play(FadeIn(tag_b), FadeOut(tag_f), FadeIn(extra))
         self.bp_scene = VGroup(nodes, arrows, params, fwd, back, tag_b, extra)
 
-        self.beat("46–47 min. Actualizamos con η = 0.5: w = 0.5 − 0.5(−1.69) = 1.34; b, v y c "
-                  "también se mueven. Volvemos a pasar hacia adelante: ŷ sube de 0.44 a 0.97 y "
-                  "la pérdida baja de 0.83 a 0.03. Eso, repetido miles de veces con miles de "
-                  "puntos, es entrenar.")
+        self.beat("bp_paso")
         upd = VGroup(
             tex(rf"w: {bp['w']:g} \to {bp['w2']:.2f} \qquad b: {bp['b']:g} \to {bp['b2']:.2f}"
                 rf"\qquad v: {bp['v']:g} \to {bp['v2']:.2f} \qquad c: {bp['c']:g} \to "
@@ -221,12 +203,7 @@ class TrainingSection:
 
     # ------------------------------------------------------------------
     def chain_rule(self) -> None:
-        self.beat("47–48 min. Resumen. El gradiente de cualquier peso es un producto de "
-                  "derivadas locales a lo largo del camino hacia la pérdida. Un solo recorrido "
-                  "hacia atrás calcula los 337 gradientes (o mil millones) con el costo de un "
-                  "recorrido hacia adelante. Las ReLU actúan como compuertas: dejan pasar el "
-                  "gradiente (×1) o lo bloquean (×0). PyTorch y JAX lo hacen solos: "
-                  "loss.backward(), como vimos en la clase de PyTorch y JAX.")
+        self.beat("bp_cadena")
         self.start("Retropropagación", "Lo que hay que llevarse", RED)
         chain = tex(r"\frac{\partial L}{\partial w} = \frac{\partial L}{\partial \hat y}\cdot"
                     r"\frac{\partial \hat y}{\partial s}\cdot\frac{\partial s}{\partial a}\cdot"
@@ -234,7 +211,7 @@ class TrainingSection:
                     color=INK).move_to([0, 1.2, 0])
         self.play(Write(chain))
         ideas = VGroup(
-            VGroup(pill("adelante", TEAL, width=2.6), safe_text("guarda z, a, s, ŷ de cada capa",
+            VGroup(pill("adelante", TEAL, width=2.6), safe_text("guarda $z, a, s, \\hat y$ de cada capa",
                                                                 size=24)).arrange(RIGHT, buff=0.4),
             VGroup(pill("atrás", RED, width=2.6), safe_text("multiplica derivadas locales",
                                                              size=24)).arrange(RIGHT, buff=0.4),

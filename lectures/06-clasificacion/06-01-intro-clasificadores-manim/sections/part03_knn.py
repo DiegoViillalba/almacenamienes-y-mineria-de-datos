@@ -14,8 +14,9 @@ from manim import *
 from sections.data import (QUERY, TEST, TRAIN, TURN, XTE, YTE, YTR, knn_grid, knn_order,
                            knn_predict, knn_train_acc)
 from sections.plane import ClientPlane
+from sections.space3d import TOP, ClientSpace
 from sections.theme import (BLUE, CLASS_COLOR, GREEN, GRID, INK, MUTED, ORANGE, PANEL, PURPLE,
-                            RED, YELLOW, card, legend_item, marker, pill, safe_text, table, tex)
+                            RED, TEAL, YELLOW, card, legend_item, marker, pill, safe_text, table, tex)
 
 
 def vote_bars(n_no: int, n_si: int, center, unit: float = 0.55) -> VGroup:
@@ -50,9 +51,7 @@ class KnnSection:
             fill_color=color, fill_opacity=0.07).move_to(plane.p(*center)))
 
     def knn(self) -> None:
-        self.beat("22–23 min. Otra estrategia, sin reglas: «dime con quién andas». Llega el "
-                  "cliente B (ingreso 31, deuda 60). Pregunte: si sólo pudieran preguntarle a "
-                  "UN cliente conocido, ¿a cuál le preguntarían? Que lo señalen.")
+        self.beat("knn-b")
         head = self.start("Preguntar a los vecinos", "¿A quién se parece el cliente nuevo?",
                           GREEN)
         plane, pts, legend = self._base_plane()
@@ -65,9 +64,7 @@ class KnnSection:
                       ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).move_to([3.3, 1.5, 0])
         self.play(FadeIn(info))
 
-        self.beat("23–24 min. Un círculo crece desde B: el primer cliente que toca es su "
-                  "vecino más cercano. ¡Es el 6, la excepción que pagó! El clasificador 1-NN "
-                  "respondería «paga». Pregunte si les convence.")
+        self.beat("knn-circulo")
         order, dist = knn_order(QUERY)
         r = ValueTracker(0.01)
         ball = self._ball(plane, QUERY, r)
@@ -80,10 +77,7 @@ class KnnSection:
                      ).arrange(RIGHT, buff=0.2).move_to([3.3, 0.2, 0])
         self.play(FadeIn(one))
 
-        self.beat("24–26 min. ¿Qué significa «cerca»? Abrimos una lupa. Entre B y el cliente 6 "
-                  "hay 1 de ingreso y 2 de deuda: dos catetos. La distancia es la hipotenusa: "
-                  "Pitágoras. Pida que calculen la de B al cliente 9 (catetos 4 y 2) antes de "
-                  "mostrarla.")
+        self.beat("lupa")
         self.play(FadeOut(VGroup(info, one)))
         box_lo, box_hi = (28.0, 56.0), (37.0, 64.0)
         zone = Rectangle(width=(box_hi[0] - box_lo[0]) * plane.unit,
@@ -137,9 +131,7 @@ class KnnSection:
         d6.next_to(panel, DOWN, buff=0.2)
         self.play(Write(d6))
 
-        self.beat("26 min. Revele la distancia a 9: raíz de 20, 4.47. Ahora sí la fórmula: es "
-                  "Pitágoras con los dos atributos. Con más atributos se agregan más "
-                  "cuadrados dentro de la raíz.")
+        self.beat("lupa-9")
         legs9, hyp9 = triangle(35, 62, ORANGE)
         self.play(FadeOut(legs6), FadeOut(hyp6), run_time=0.35)
         self.play(Create(legs9[:2]), FadeIn(legs9[2:]), Create(hyp9))
@@ -151,13 +143,12 @@ class KnnSection:
         formula.next_to(d9, DOWN, buff=0.25)
         self.play(Write(formula))
 
-        self.beat("26–28 min. Cerramos la lupa y seguimos creciendo el círculo hasta tres "
-                  "vecinos: 6 (paga), 9 y 8 (no pagan). Votan: 2 contra 1. Con k = 3 la "
-                  "excepción queda en minoría: 3-NN responde «no paga». Pregunte por qué "
-                  "conviene que k sea impar.")
         self.play(FadeOut(VGroup(zone, links, panel, big, bq, bql, legs9, hyp9,
-                                 d6, d9, formula)))
-        self.play(r.animate.set_value(dist[order[2]] + 0.05), run_time=1.6, rate_func=linear)
+                                 d6, d9, formula)), run_time=0.5)
+        head = self.distance_cone(head, plane, pts, legend, q, ball, r, order, dist)
+
+        self.beat("votar")
+        head = self.swap_heading(head, "Preguntar a los vecinos", "Tres vecinos votan", GREEN)
         nb = VGroup(*[pts[i] for i in order[:3]])
         self.play(LaggedStart(*[Indicate(p, color=YELLOW, scale_factor=1.6) for p in nb],
                               lag_ratio=0.3))
@@ -173,9 +164,7 @@ class KnnSection:
         self.play(FadeIn(verdict))
         self.plane, self.pts = plane, pts
 
-        self.beat("28–29 min. Formalice el algoritmo que acaban de ejecutar: medir, ordenar, "
-                  "votar. No ajustamos una fórmula paramétrica: guardamos los ejemplos. "
-                  "El preprocesamiento, la distancia y k forman parte del modelo.")
+        self.beat("algoritmo")
         self.start("Preguntar a los vecinos", "El algoritmo k-NN", GREEN)
         steps = VGroup(*[VGroup(safe_text(n, size=40, color=GREEN, weight=BOLD),
                                 safe_text(t, size=28)).arrange(RIGHT, buff=0.35)
@@ -186,18 +175,114 @@ class KnnSection:
         self.play(LaggedStart(*[FadeIn(st, shift=RIGHT * 0.1) for st in steps], lag_ratio=0.3))
         rule = tex(r"\hat{y}(\mathbf{x}) = \text{moda}\,\{\, y_i \;:\; i \in N_k(\mathbf{x}) \,\}",
                    size=44, color=YELLOW)
-        sub = safe_text("N_k(x): los k clientes de entrenamiento más cercanos a x", size=22,
+        sub = safe_text("$N_k(\\mathbf{x})$: los $k$ clientes de entrenamiento más cercanos a $\\mathbf{x}$", size=22,
                         color=MUTED)
         VGroup(rule, sub).arrange(DOWN, buff=0.25).move_to([0, -1.6, 0])
         self.play(Write(rule), FadeIn(sub))
         self.regions()
 
     # ------------------------------------------------------------------
+    def distance_cone(self, head, plane, pts, legend, q, ball, r, order, dist):
+        """La distancia a B como altura: un cono; cortarlo da el círculo de vecinos."""
+        KD, RMAX = 0.11, 12.8
+        qx, qy = QUERY
+        sp = ClientSpace(plane)
+        az, el = ValueTracker(TOP[0]), ValueTracker(TOP[1])
+        grow, cut = ValueTracker(0.0), ValueTracker(0.0)
+        inside = {TRAIN[i][0] for i in range(len(TRAIN)) if dist[i] <= RMAX}
+
+        def h(x, y):
+            return grow.get_value() * KD * np.hypot(x - qx, y - qy)
+
+        def ring(rad, hh, A, E, dashed=False, color=YELLOW, width=4):
+            ts = np.linspace(0, 2 * np.pi, 97)
+            pts3 = []
+            for t in ts:
+                x, y = qx + rad * np.cos(t), qy + rad * np.sin(t)
+                pts3.append(sp.pt(x, y, hh, A, E))
+            g = VGroup()
+            run = []
+            for p in pts3 + [None]:
+                if p is None:
+                    if len(run) > 1:
+                        m = VMobject(stroke_color=color, stroke_width=width).set_points_as_corners(run)
+                        g.add(DashedVMobject(m, num_dashes=40) if dashed else m)
+                    run = []
+                else:
+                    run.append(p)
+            return g
+
+        def scene():
+            A, E = az.get_value(), el.get_value()
+            g = VGroup(sp.floor(A, E), sp.floor_labels(A, E))
+            if grow.get_value() > 1e-3:
+                g.add(sp.cone(QUERY, h, RMAX, A, E, color=TEAL, hmax=KD * RMAX,
+                              opacity=0.55 * min(1.0, 3 * grow.get_value()), clip=False))
+            g.add(sp.clients(TRAIN, A, E, r=0.12))
+            for i, row in enumerate(TRAIN):
+                if row[0] in inside and grow.get_value() > 1e-3:
+                    hit = cut.get_value() > 1e-3 and dist[i] <= cut.get_value() / KD
+                    g.add(sp.vline(row[1], row[2], 0, h(row[1], row[2]), A, E,
+                                   color=YELLOW if hit else TEAL, width=3 if hit else 2.2))
+                    g.add(Dot(sp.pt(row[1], row[2], h(row[1], row[2]), A, E), radius=0.05,
+                              color=YELLOW if hit else TEAL))
+            g.add(marker(None, r=0.14).move_to(sp.pt(qx, qy, 0, A, E)))
+            if cut.get_value() > 1e-3:
+                c = cut.get_value()
+                (x0, x1), (y0, y1) = (8, 48), (15, 67)
+                g.add(Polygon(*[sp.pt(a, b, c, A, E) for a, b in
+                                [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]],
+                              stroke_color=YELLOW, stroke_width=1.5, stroke_opacity=0.6,
+                              fill_color=YELLOW, fill_opacity=0.07))
+                g.add(ring(c / KD, c, A, E))
+                g.add(ring(c / KD, 0, A, E, dashed=True, width=3))
+            return g
+
+        self.beat("cono")
+        head = self.swap_heading(head, "Preguntar a los vecinos", "La distancia como altura", TEAL)
+        world = always_redraw(scene)
+        two_d = VGroup(plane, legend, *[p[1] for p in pts], q[1])
+        self.play(FadeOut(two_d), FadeOut(ball), FadeIn(world), run_time=0.6)
+        self.remove(*[p[0] for p in pts], q[0])
+        self.play(az.animate.set_value(-0.55), el.animate.set_value(0.62),
+                  grow.animate.set_value(1.0), run_time=3.0)
+        txt = VGroup(
+            safe_text("Sobre cada punto del plano,", size=24, color=MUTED),
+            safe_text("altura = distancia a B", size=28, color=TEAL, weight=BOLD),
+            tex(r"h(\mathbf{x}) = d(\mathbf{x}, B)", size=38, color=INK),
+            safe_text("B queda en el fondo del cono", size=22, color=MUTED),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.22).move_to([3.7, 1.2, 0])
+        self.play(LaggedStart(*[FadeIn(t, shift=LEFT * 0.1) for t in txt], lag_ratio=0.25))
+        tab = table([["cliente", "altura = distancia"]] + [
+            [str(TRAIN[i][0]), f"{dist[i]:.2f}"] for i in order[:4]],
+            col_widths=[1.5, 3.0], size=21, row_h=0.42,
+            colors=[[CLASS_COLOR[int(YTR[i])], INK] for i in order[:4]]).move_to([3.7, -1.55, 0])
+        self.play(FadeIn(tab))
+
+        self.beat("cono-corte")
+        r3 = dist[order[2]] + 0.05
+        cap = VGroup(
+            safe_text("Cortamos el cono a una altura", size=24, color=MUTED),
+            safe_text("el corte proyecta un círculo", size=28, color=YELLOW, weight=BOLD),
+            safe_text("los $k$ puntos más bajos del cono", size=22, color=INK),
+            safe_text("son los $k$ vecinos más cercanos", size=22, color=INK),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.18).move_to(txt, aligned_edge=UL)
+        self.play(FadeOut(txt), FadeIn(cap))
+        self.play(cut.animate.set_value(KD * r3), run_time=2.4, rate_func=smooth)
+        self.wait(0.6)
+        self.play(az.animate.set_value(TOP[0]), el.animate.set_value(TOP[1]),
+                  grow.animate.set_value(0.0), run_time=2.4)
+        r.set_value(r3)
+        self.play(FadeOut(world), FadeOut(cap), FadeOut(tab), FadeIn(two_d), FadeIn(ball),
+                  *[FadeIn(p[0]) for p in pts], FadeIn(q[0]), run_time=0.6)
+        world.clear_updaters()
+        self.remove(world)
+        self.bring_to_front(pts, q)
+        return head
+
+    # ------------------------------------------------------------------
     def regions(self) -> None:
-        self.beat("29–31 min. Si preguntamos por TODOS los puntos posibles del plano y "
-                  "pintamos la respuesta, vemos la frontera de k-NN. Con k = 1 aparece una "
-                  "isla azul alrededor del cliente 6: el modelo memorizó la excepción. "
-                  "Pregunte: ¿qué le pasará a la isla con k = 3?")
+        self.beat("regiones-1")
         head = self.start("Preguntar a los vecinos", "Pintar el plano: regiones de decisión",
                           GREEN)
         plane, pts, legend = self._base_plane()
@@ -216,16 +301,11 @@ class KnnSection:
         memo.move_to([3.3, -0.3, 0])
         self.play(Create(island), FadeIn(memo))
 
-        self.beat("31–32 min. Con k = 3 la isla desaparece: la frontera se suaviza. Con k = 9 "
-                  "casi todo el plano dice «paga»: con tantos votantes gana siempre la "
-                  "mayoría global (6 de 10) y el modelo se acerca a la referencia. k pequeño "
-                  "memoriza (sobreajuste); k grande ignora los datos (subajuste).")
+        self.beat("regiones-3")
         self.play(FadeOut(island), FadeOut(memo))
         for k in (3, 9):
             if k == 9:
-                self.beat("Con k = 9 siempre gana «paga» en este conjunto: sólo hay "
-                          "cuatro impagos entre los diez clientes. Separar esta observación "
-                          "de k = 3 y explicar el riesgo de subajuste.")
+                self.beat("regiones-9")
             new = plane.grid_regions(knn_grid(k))
             self.play(FadeOut(reg), FadeIn(new), Transform(info[1], info[k]), run_time=1.2)
             reg = new
@@ -242,10 +322,7 @@ class KnnSection:
         self.scale_trap()
 
     def scale_trap(self) -> None:
-        self.beat("32–33 min. Una trampa. Alguien guarda la deuda como proporción (0.60 en "
-                  "lugar de 60). Mismos clientes, otra unidad. Pida predecir si cambia la "
-                  "respuesta para B. Al aplastarse el eje, la deuda deja de pesar en la "
-                  "distancia: sólo cuenta el ingreso.")
+        self.beat("unidades")
         head = self.start("Preguntar a los vecinos", "Cuidado con las unidades", GREEN)
         plane, pts, legend = self._base_plane()
         q = plane.client(("B", *QUERY, None), unknown=True, r=0.15)
@@ -278,10 +355,7 @@ class KnnSection:
                                 for i in order[:3]], lag_ratio=0.3))
         self.play(FadeIn(res))
 
-        self.beat("33–34 min. La solución: poner todas las variables en una escala común "
-                  "antes de medir distancias (estandarizar). Lo verán con detalle en el "
-                  "capítulo de k-NN. Calcular media y desviación sólo con entrenamiento "
-                  "y reutilizarlas para casos nuevos: evita fuga de información.")
+        self.beat("estandarizar")
         fix = VGroup(
             safe_text("Estandarizar antes de medir", size=26, color=GREEN, weight=BOLD),
             tex(r"\tilde{x} = \frac{x - \bar{x}_{\rm train}}{s_{\rm train}}", size=40, color=INK),
@@ -290,9 +364,7 @@ class KnnSection:
         self.your_turn_knn()
 
     def your_turn_knn(self) -> None:
-        self.beat("34–35 min. Tu turno (en parejas, 1 min). Cliente C: ingreso 26, deuda 45. "
-                  "Usen los ojos (o una regla) para encontrar sus 3 vecinos y votar. No "
-                  "revele el círculo hasta que la mayoría tenga respuesta.")
+        self.beat("turno-c")
         head = self.start("Tu turno", "Clasifica al cliente C con 3-NN", YELLOW)
         plane, pts, legend = self._base_plane()
         q = plane.client(("C", *TURN, None), unknown=True, r=0.15)
@@ -310,10 +382,7 @@ class KnnSection:
             self.wait(3)
             self.play(FadeOut(pause))
 
-        self.beat("35–36 min. Solución: 10 (3.6, no paga), 5 (12.1, paga) y 6 (13.6, paga): "
-                  "3-NN dice «paga». Ahora la verdad: C NO pagó. El modelo falló. Pregunte: "
-                  "¿cómo sabríamos de antemano cuánto falla? Necesitamos clientes que el "
-                  "modelo no haya visto.")
+        self.beat("turno-c-sol")
         order, dist = knn_order(TURN)
         r = ValueTracker(0.01)
         ball = self._ball(plane, TURN, r)
@@ -333,10 +402,7 @@ class KnnSection:
         self.train_vs_test()
 
     def train_vs_test(self) -> None:
-        self.beat("36–37 min. Cinco clientes NUEVOS (A–E, contorno blanco) que no se usaron "
-                  "para construir nada. 1-NN acertaba 10 de 10 en entrenamiento… y aquí sólo "
-                  "3 de 5, igual que la referencia. Memorizar no es aprender: el error que "
-                  "importa es el de PRUEBA.")
+        self.beat("prueba")
         head = self.start("Preguntar a los vecinos", "Entrenamiento contra prueba", GREEN)
         plane, pts, legend = self._base_plane()
         reg = plane.grid_regions(knn_grid(1))
@@ -368,10 +434,7 @@ class KnnSection:
         self.validation_workflow()
 
     def validation_workflow(self) -> None:
-        self.beat("Entrenamiento construye el modelo; validación elige k, escala y umbral; "
-                  "prueba evalúa la configuración final. Los cinco clientes ilustran cálculos: "
-                  "no permiten elegir al mejor modelo en general. En 1-NN cada ejemplo es "
-                  "su propio vecino al medir el acierto de entrenamiento.")
+        self.beat("validacion")
         self.start("Evaluar sin hacer trampa", "Tres tareas, datos separados", YELLOW)
         groups = VGroup()
         for title, desc, color in [

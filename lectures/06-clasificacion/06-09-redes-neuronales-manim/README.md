@@ -1,102 +1,193 @@
-# Introducción a las redes neuronales para clasificar · clase animada (60 min)
+# Redes neuronales · serie de tres videos
 
-Continuación de las clases de clasificadores. Parte de una sola neurona y
-llega a las redes convolucionales con un hilo conductor: el mapa de **Baarle**,
-el pueblo donde Baarle-Hertog (Bélgica) está hecho de enclaves dentro de
-Baarle-Nassau (Países Bajos), con contraenclaves neerlandeses dentro de los
-enclaves belgas. Ninguna recta puede separar esa frontera; una red ReLU sí.
+Clase de Diego Villalba para **Almacenes y Minería de Datos**, Facultad de
+Ciencias, UNAM. Continúa la serie «Clasificadores lineales» con el mismo estilo
+(paleta oscura carbón y crema, DejaVu Sans con números y variables en LaTeX,
+portada con logo sin recuadro, narración centralizada y guion de YouTube
+generado). El hilo conductor es el mapa de **Baarle**: Baarle-Hertog (Bélgica)
+hecho de enclaves dentro de Baarle-Nassau (Países Bajos), con un contraenclave.
+Ninguna recta separa esa frontera; una red ReLU sí.
 
-1. **La neurona** (0–11): de la neurona biológica a la artificial; un cálculo
-   a mano (z = 1.25); activaciones; una neurona es un hiperplano w·x + b = 0
-   (girar w, deslizar b).
-2. **Baarle** (11–19): el mapa estilizado y el problema (x, y) → país; la
-   regresión logística acierta 75.2 % y pierde todos los enclaves; apilar capas
-   lineales colapsa a W x + b′ (75.2 % otra vez).
-3. **ReLU: doblar el plano** (19–29): cuatro ReLU suman un escalón en una
-   recta; cada ReLU es una bisagra en el plano y cuatro forman un enclave
-   cuadrado; la receta rectas → polígonos → unión con huecos; dos dobleces y un
-   corte equivalen a cuatro cortes.
-4. **La red en Baarle** (29–38): 2 → 16 → 16 → 1 (337 parámetros); sus 16
-   rectas aprendidas; 100 regiones lineales con la capa 1 y 455 con los pliegues
-   de la capa 2; la frontera aprendida (99.8 %); la representación interna donde
-   una recta basta.
-5. **Entrenamiento y retropropagación** (38–48): la frontera época por época
-   junto a la pérdida; descenso por gradiente; una red mínima hacia adelante y
-   hacia atrás con números (L: 0.83 → 0.03 tras un paso); la regla de la cadena.
-6. **De redes densas a CNN** (48–56): aplanar destruye la vecindad (150 M de
-   pesos); una convolución 3 × 3 que detecta un borde; la pila conv → pooling →
-   densa; línea de tiempo 1958–2020.
-7. **Ejercicio y cierre** (56–60): XOR con dos neuronas ReLU y ticket de salida.
+Es una **serie de tres videos** (≈ 22, 19 y 17 min de narración estimada; más con pausas y discusión en aula) pensada como
+clase completa al estilo de un curso universitario en video y como material de
+aula. Son **80 estados**, cada uno con narración y pauta del presentador.
 
-- [Guion docente](guion-docente.md): tiempos, cálculos, respuestas y errores
-  frecuentes.
-- Notas del presentador en cada estado (tecla `S`).
+| Video | Título | Estados | Pregunta guía |
+|---|---|---|---|
+| 1/3 | Redes neuronales (1/3): De la neurona a la red: activaciones, capas y aproximación universal | 01–30 | Ninguna recta separa Baarle. ¿Qué le falta a un clasificador lineal? |
+| 2/3 | Redes neuronales (2/3): Aprender una red: salidas, pérdidas y retropropagación | 31–59 | ¿De dónde salen los 337 números de la red y cómo se calcula su gradiente? |
+| 3/3 | Redes neuronales (3/3): Redes convolucionales y recurrentes | 60–80 | Si la entrada es una foto o una frase, ¿qué estructura debe respetar la red? |
+
+Cada video abre con portada y objetivos («Al terminar podrás…»), tiene una
+pausa «Predice antes de ver» y cierra con un resumen que enlaza con el
+siguiente; el video 3 cierra con el ejercicio XOR y las seis ideas de la serie.
+
+## Entregas
+
+- [HTML autónomo offline](../../../docs/lectures/_output/06-clasificacion/06-09-redes-neuronales-manim/index.html), con animaciones y notas (`S`).
+- [Guion de grabación para YouTube](guion-youtube.md): narración completa, capítulos, descripciones y correspondencia E01–E80.
+- [Pauta para el aula](guion-docente.md): tiempos, números, respuestas y errores frecuentes.
+- [Revisión editorial y supuestos](revision-youtube.md).
+- MP4 de animaciones (local, ignorado): `media/videos/presentacion/1080p30/RedesNeuronales.mp4`.
+
+**El HTML y el MP4 no tienen voz.** Para un video narrado, grabar la voz con el
+guion y prolongar los estados estables en edición, o capturar el HTML mientras
+se habla.
+
+## Contenido
+
+**Video 1.** Puente desde los modelos supervisados (lineal, logística, SVM con
+kernel, árbol: todos aprenden una f(x; θ)) y la idea central: una red es un
+clasificador lineal sobre características φ(x) que ella misma aprende. Neurona
+biológica y artificial, un cálculo a mano (z = 1.25), cuatro activaciones y sus
+derivadas (σ′ ≤ 0.25, tanh = 2σ(2z) − 1, ReLU′ ∈ {0, 1}, softplus′ = σ), el
+hiperplano, la terminología de una red hacia adelante (composición, capas
+ocultas, unidades, profundidad, ancho), Baarle, el colapso de las capas
+lineales (75.2 %), ReLU como bisagra (escalón, enclave, receta, papel doblado),
+aproximación universal (n ReLU interpolan una curva; error 0.45 → 0.0084) y
+profundidad contra ancho (la sierra: 2k unidades contra 2^k − 1).
+
+**Video 2.** La red 2 → 16 → 16 → 1 en forma matricial (48 + 272 + 17 = 337),
+funciones de salida (lineal, sigmoide, softmax con 2, 1, −1 → 0.705, 0.259,
+0.035), la red de Baarle por dentro (16 rectas, 100 → 455 regiones, 99.8 %,
+representación interna), funciones de costo (cuadrática contra entropía
+cruzada y sus gradientes), no convexidad (tabla de métodos, simetría 16!,
+paisaje con tres inicios), entrenamiento época por época, descenso por
+gradiente, retropropagación a mano (L: 0.826 → 0.028) y por capas (δ), gradiente
+que se desvanece (0.25¹⁰ ≈ 9.5 × 10⁻⁷) e implementación en PyTorch y scikit-learn.
+
+**Video 3.** Aplanar contra convolucionar (784 y 150 528 entradas; 150 millones
+de pesos contra 1 728), convolución que detecta un borde, canales y varios
+filtros (6×6×3 → 4×4×2, 56 parámetros), tamaño de salida ⌊(n + 2p − f)/s⌋ + 1,
+pooling máximo y promedio, la pila de una CNN, LeNet-5 (61 706 parámetros),
+AlexNet, VGG, ResNet (atajo residual) y U-Net; datos secuenciales, RNN
+desplegada, memoria que se desvanece (0.762 → 0.090), esquemas uno/muchos,
+LSTM, historia 1958–2017, ejercicio XOR y cierre.
 
 El mapa es **estilizado**: cuatro enclaves y un contraenclave en lugar de los
-20 enclaves y 7 contraenclaves reales, pero con la misma topología (la región
-belga está partida en pedazos y uno tiene un hueco).
+20 y 7 reales, con la misma topología. Los porcentajes son de entrenamiento.
 
-## Cómo está organizado (qué archivo editar)
+### Cobertura del material complementario (CME 250, lecture 8)
+
+La serie incorpora el contenido de *Neural Networks* (S. Wang, CME 250,
+Stanford, 2019), con ejemplos numéricos propios:
+
+| Tema de la clase de referencia | Estados |
+|---|---|
+| Métodos supervisados como f(x); lineal → kernels → redes aprenden el kernel | 03–04 |
+| Red hacia adelante, composición f⁽³⁾(f⁽²⁾(f⁽¹⁾(x))), MLP | 12 |
+| Capas ocultas, unidades, profundidad, ancho, activaciones | 13 |
+| Red lineal de una capa contra red no lineal de tres capas | 18–19 |
+| Teorema de aproximación universal; peor caso exponencial | 26–27 |
+| Más profundo en vez de más ancho | 28–29 |
+| Transformaciones lineales y no lineales; sigmoide, tanh, ReLU (softplus) | 08–09 |
+| Funciones de salida: lineal, sigmoide, softmax | 35 |
+| Arquitectura h⁽¹⁾ = ReLU(W⁽¹⁾x + b⁽¹⁾)… | 33–34 |
+| Aprendizaje por gradiente; convexidad; mínimos locales | 42–43, 51 |
+| Funciones de costo (MSE y máxima verosimilitud) | 41 |
+| Retropropagación | 52–56 |
+| Imágenes como entrada; capas convolucionales; filtros; canales RGB | 62–65, 67 |
+| Pooling máximo y promedio | 66 |
+| LeNet-5, AlexNet, VGG-16, ResNet, U-Net | 68–70 |
+| Datos secuenciales, RNN, desplegado, uno/muchos, LSTM | 71–76 |
+| Bibliotecas (scikit-learn, PyTorch) y código | 58 |
+
+Lo que ya estaba y no está en la referencia (Baarle, regiones lineales,
+representación aprendida, papel doblado, XOR) se conserva.
+
+## Organización
 
 ```text
-presentacion.py            ensambla la escena RedesNeuronales y elige los actos
+presentacion.py            ensambla los 14 actos (11 de contenido y 3 de portadas/resúmenes)
+narracion.json             título, narración y pauta de cada estado (fuente única de las notas)
 sections/
-├── data.py                TODOS los números: neurona, escalón ReLU, enclave
-│                          cuadrado, polígonos de Baarle, entrenamiento en NumPy,
-│                          retropropagación y convolución
-├── baarle_mlp.json        pesos entrenados (logística, red lineal, red ReLU y
-│                          sus instantáneas); se regenera si se borra
-├── theme.py               paleta, tipografía y piezas pequeñas (pill, card, table…)
-├── base.py                cintillo institucional, encabezados, beat() = pausa + notas
-├── viz.py                 MapView: mapa, rásteres, rectas recortadas y contornos
-├── part01_neuron.py       acto 1
-├── part02_baarle.py       acto 2
-├── part03_relu.py         acto 3
-├── part04_network.py      acto 4
-├── part05_training.py     acto 5
-├── part06_cnn.py          acto 6
-└── part07_close.py        acto 7
+├── theme.py               paleta, DejaVu + LaTeX (safe_text, numeral), pill, card, table, code_block
+├── base.py                beat(clave) = pausa + notas desde narracion.json; cintillo; encabezados
+├── part_series.py         portadas, objetivos, resúmenes y pausas «Predice» (títulos editables aquí)
+├── data.py                neurona, escalón, enclave, mapa de Baarle, entrenamiento NumPy, backprop, convolución
+├── data_extra.py          números de los actos añadidos (aproximación universal, sierra, costos, CNN, RNN)
+├── baarle_mlp.json        pesos entrenados (se regeneran si se borra)
+├── viz.py                 MapView: mapa, rásteres, rectas y contornos
+├── part_bridge.py         modelos supervisados, φ aprendido, terminología
+├── part01_neuron.py       neurona, activaciones y derivadas, hiperplano
+├── part02_baarle.py       Baarle, logística, colapso lineal
+├── part03_relu.py         ReLU: escalón, bisagras, enclave, receta, papel doblado
+├── part_uat.py            aproximación universal, profundidad contra ancho
+├── part04_network.py      arquitectura, capa 1, regiones, frontera, representación
+├── part_learn.py          forma matricial, salidas, costo, convexidad, backprop por capas, desvanecimiento, código
+├── part05_training.py     entrenamiento, descenso, retropropagación a mano
+├── part06_cnn.py          aplanar, convolución, pila CNN, historia
+├── part_cnn2.py           canales, tamaño, pooling, LeNet-5, arquitecturas, ResNet
+├── part_rnn.py            secuencias, RNN, números, tipos, LSTM
+└── part07_close.py        XOR y cierre
 ```
 
-- **Cambiar un número o el mapa:** sólo en `sections/data.py`. Si cambian los
-  polígonos o la arquitectura, borrar `sections/baarle_mlp.json` para reentrenar
-  (≈ 4 s). `python -m sections.data` imprime el resumen.
-- **Cambiar un color:** `sections/theme.py`.
-- **Cambiar una lámina:** cada estado empieza con `self.beat("notas…")`.
-- **Quitar o reordenar actos:** la lista `acts` de `presentacion.py`.
+- **Cambiar un texto hablado o una nota:** `narracion.json`. Las claves siguen el
+  orden de la presentación; `beat()` comprueba ese orden en un render completo.
+- **Cambiar un número:** `sections/data.py` o `sections/data_extra.py`, y
+  después `validar_calculos.py`.
+- **Cambiar títulos u objetivos de un video:** `sections/part_series.py` y la
+  lista `VIDEOS` de `sincronizar_guion.py` (el script comprueba que coincidan).
 
 ## Entorno
 
-Desde la raíz del repositorio, si aún no existe `.venv-manim`:
+Desde la raíz, si hace falta:
 
 ```bash
 uv venv --python python3 .venv-manim
 uv pip install --python .venv-manim/bin/python -r lectures/06-clasificacion/06-09-redes-neuronales-manim/requirements.txt
 ```
 
-Las fórmulas usan `MathTex`, así que se necesita LaTeX (MacTeX o TinyTeX). La
-red se entrena con NumPy; no hace falta PyTorch.
+Manim 0.21.0 y Manim Slides 5.6.0 (fijados). Se necesita LaTeX; SciPy para
+`validar_calculos.py` y `ffprobe` para sincronizar el guion. No hace falta Qt
+ni PyTorch: la red se entrena en NumPy.
 
-## Compilar y presentar
+## Compilar
 
-Ejecutar desde esta carpeta:
+Desde esta carpeta:
 
 ```bash
-# Vista rápida de revisión
-../../../.venv-manim/bin/manim-slides render -ql presentacion.py RedesNeuronales
+# Comprobación numérica independiente y sintaxis
+../../../.venv-manim/bin/python validar_calculos.py
+../../../.venv-manim/bin/python -m compileall -q presentacion.py sections
 
-# Sólo algunos actos (1–7), útil al editar
-CLS_PARTS=3,4 ../../../.venv-manim/bin/manim-slides render -ql presentacion.py RedesNeuronales
+# Prueba visual rápida (854 × 480)
+../../../.venv-manim/bin/manim-slides render -ql --max-inflight-encoders 4 presentacion.py RedesNeuronales
 
-# Entrega 4K (3840 × 2160) a 30 fps
-../../../.venv-manim/bin/manim-slides render --resolution 3840,2160 --fps 30 --max-inflight-encoders 4 presentacion.py RedesNeuronales
+# Iteración parcial (actos 1–14 de presentacion.py); nunca exportar este resultado
+CLS_PARTS=9,10 ../../../.venv-manim/bin/manim-slides render -ql presentacion.py RedesNeuronales
 
-# HTML autónomo para la galería
-../../../.venv-manim/bin/manim-slides convert --folder slides --offline --one-file -ccontrols=true -cprogress=true -cslide_number=true -chash=true RedesNeuronales ../../../docs/lectures/_output/06-clasificacion/06-09-redes-neuronales-manim/index.html
+# Entrega Full HD explícita a 30 fps, sin CLS_PARTS
+../../../.venv-manim/bin/manim-slides render --resolution 1920,1080 --fps 30 --max-inflight-encoders 4 presentacion.py RedesNeuronales
+
+# HTML de un solo archivo, sin recursos remotos
+../../../.venv-manim/bin/manim-slides convert --folder slides --offline --one-file -ccontrols=true -cprogress=true -cslide_number=true -chash=true '-ctitle=Redes neuronales · Diego Villalba · UNAM' RedesNeuronales ../../../docs/lectures/_output/06-clasificacion/06-09-redes-neuronales-manim/index.html
+
+# Guion de YouTube y verificación de la entrega
+../../../.venv-manim/bin/python sincronizar_guion.py
+../../../.venv-manim/bin/python verificar_entrega.py
 ```
 
-Abrir `docs/lectures/_output/06-clasificacion/06-09-redes-neuronales-manim/index.html`.
-`→` avanza, `←` retrocede, `S` abre notas, `O` muestra todos los estados.
+La conversión puede necesitar red para incrustar Reveal.js; el resultado no.
+En el HTML, `→` avanza, `←` retrocede, `S` abre notas y `O` la vista general.
+
+Después de modificar la tarjeta de la galería, desde la raíz:
+
+```bash
+quarto render presentaciones.qmd --to html --no-execute
+```
+
+Nunca sin `--to html`: compilaría el PDF del libro y limpiaría recursos publicados.
 
 Nota: no usar pausas de un solo fotograma (`self.wait(0.1)` a 15 fps); rompen
-la concatenación de Manim Slides. Usar al menos `self.wait(0.3)`.
+la concatenación de Manim Slides. `beat()` ya deja 0.4 s estables antes de cada corte.
+
+## Entrega verificada · 27 de noviembre de 2026
+
+80 estados y 80 notas a 1920 × 1080, 30 fps; MP4 H.264 sin audio (8 min 30 s de
+animaciones). HTML autónomo de unos 59 MiB. `verificar_entrega.py` comprobó que
+los 80 videos incrustados son idénticos al render, que las notas contienen la
+narración y que no hay recursos remotos; `validar_calculos.py` recalculó todos
+los números. Guion: 6 517 palabras; duración estimada de lectura 21:55,
+18:34 y 16:30. Se revisaron los fotogramas finales de los 80 estados en Full HD.
+No se probó la navegación interactiva en el navegador ni se regeneró el PDF del libro.

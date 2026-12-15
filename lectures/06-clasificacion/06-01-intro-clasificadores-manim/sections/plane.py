@@ -36,7 +36,7 @@ class ClientPlane(VGroup):
         self.ticks = ticks
         self.add(ticks)
         if labels:
-            self.xlab = safe_text("ingreso (miles $/mes)", size=17, color=MUTED)
+            self.xlab = safe_text("ingreso (miles de pesos al mes)", size=17, color=MUTED)
             self.xlab.next_to(self.axes.x_axis, DOWN, buff=0.38)
             self.ylab = safe_text("deuda (% del ingreso)", size=17, color=MUTED).rotate(PI / 2)
             self.ylab.next_to(self.axes.y_axis, LEFT, buff=0.42)

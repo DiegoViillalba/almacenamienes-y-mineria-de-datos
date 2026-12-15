@@ -19,10 +19,11 @@ def probe(file):
 m=json.loads((ROOT/'slides/ClasificadoresLineales.json').read_text())
 entries=json.loads((ROOT/'narracion.json').read_text())
 assert m['resolution']==[1920,1080]
-assert len(m['slides'])==len(entries)==65
+N=len(entries)
+assert len(m['slides'])==N==142
 raw=HTML.read_text()
 embedded=re.findall(r'data-background-video="data:video/mp4;base64,([A-Za-z0-9+/=]+)"',raw)
-assert len(embedded)==65, f'Videos incrustados: {len(embedded)}'
+assert len(embedded)==N, f'Videos incrustados: {len(embedded)}'
 assert not re.search(r'(?:src|href)\s*=\s*["\'](?:https?:)?//',raw), 'Recurso HTML remoto'
 assert not re.search(r'url\(\s*["\']?(?:https?:)?//',raw), 'Recurso CSS remoto'
 assert 'cdn.jsdelivr.net' not in raw and 'cdnjs.cloudflare.com' not in raw
@@ -49,7 +50,7 @@ s=info['streams'][0]
 assert (s['width'],s['height'],s['r_frame_rate'])==(1920,1080,'30/1')
 assert abs(float(Fraction(s['avg_frame_rate']))-30)<0.01
 assert abs(float(info['format']['duration'])-seconds)<0.2
-report={'fecha':'2026-11-20','estados':65,'notas':65,'videos_incrustados':65,
+report={'fecha':'2026-11-23','estados':N,'notas':N,'videos_incrustados':N,
         'resolucion':[1920,1080],'fps_nominal':30,'fps_promedio_mp4':float(Fraction(s['avg_frame_rate'])),'codec':'h264','audio':False,
         'duracion_mp4_segundos':float(info['format']['duration']),
         'html_bytes':HTML.stat().st_size,'html_sha256':hashlib.sha256(HTML.read_bytes()).hexdigest(),
